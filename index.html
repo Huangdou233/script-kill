@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>病娇男孩的精分日记 - 现代惊悚剧本杀</title>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;overflow:hidden;height:100vh}
@@ -222,6 +223,18 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
   .clue-grid{grid-template-columns:1fr}
   .cg-text{font-size:16px}
 }
+
+/* Firebase配置面板 */
+.firebase-config{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;margin:12px 0;}
+.firebase-config h4{color:#e74c3c;margin-bottom:10px;font-size:14px;}
+.firebase-config textarea{width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:10px;color:#fff;font-size:11px;font-family:monospace;resize:vertical;min-height:80px;box-sizing:border-box;}
+.firebase-config .hint{font-size:11px;color:#888;margin-top:8px;line-height:1.6;}
+.firebase-status{font-size:12px;padding:6px 12px;border-radius:6px;margin-top:8px;display:inline-block;}
+.firebase-status.ok{background:rgba(46,204,113,0.2);color:#2ecc71;}
+.firebase-status.err{background:rgba(231,76,60,0.2);color:#e74c3c;}
+.net-mode-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.net-mode-tab{flex:1;padding:10px;text-align:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;cursor:pointer;font-size:13px;color:#aaa;transition:all 0.2s;}
+.net-mode-tab.active{background:rgba(231,76,60,0.2);border-color:#e74c3c;color:#fff;}
 </style>
 </head>
 <body>
@@ -245,7 +258,28 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
       <button class="btn btn-primary" onclick="joinRoom()" style="width:100%">加入</button>
     </div>
   </div>
-  <div style="margin-top:30px;color:#444;font-size:12px">纯前端WebRTC联机 · 无需服务器 · 打开即玩<br><span style="color:#888;font-size:11px;">💡 手机-手机直连可能受限，建议房主使用电脑；联机失败可使用「单人体验模式」离线游玩</span></div>
+  <div style="margin-top:30px;color:#444;font-size:12px">纯前端WebRTC联机 · 无需服务器 · 打开即玩<br><span style="color:#888;font-size:11px;">💡 Firebase实时数据库联机 · 跨网络稳定连接 · 手机电脑均可
+<div class="firebase-config" id="firebaseConfigPanel">
+  <h4>🔥 Firebase 配置（首次使用需填写）</h4>
+  <textarea id="firebaseConfigInput">{
+  "apiKey": "AIzaSyDrNi9SDl_VtmJun7GRBXNxBQntr3VoVTA",
+  "authDomain": "gamepart-ccefe.firebaseapp.com",
+  "databaseURL": "https://gamepart-ccefe-default-rtdb.firebaseio.com",
+  "projectId": "gamepart-ccefe",
+  "storageBucket": "gamepart-ccefe.firebasestorage.app",
+  "messagingSenderId": "89294722475",
+  "appId": "1:89294722475:web:0b01e1dddcd9436d3deeee",
+  "measurementId": "G-BH9J3XTWTD"
+}</textarea>
+  <div style="margin-top:10px;">
+    <button class="btn btn-primary" onclick="saveFirebaseConfig()" style="padding:8px 20px;font-size:12px;">保存配置</button>
+    <span id="firebaseStatus" class="firebase-status"></span>
+  </div>
+  <div class="hint">
+    配置只需填写一次，会自动保存到浏览器。<br>
+    如何获取：登录 <a href="https://console.firebase.google.com" target="_blank" style="color:#e74c3c;">Firebase控制台</a> → 创建项目 → 启用Realtime Database → 项目设置→添加Web应用→复制配置JSON
+  </div>
+</div></span></div>
 </div>
 
 <!-- 等待室 -->
@@ -532,12 +566,216 @@ const SCRIPT = {
   }
 };
 
+// ==================== Firebase 联机核心 ====================
+let fbInitialized=false;
+
+function initFirebase(){
+  if(fbInitialized)return true;
+  const configStr=localStorage.getItem('bingjiao_firebase_config');
+  if(!configStr){notify('请先填写Firebase配置');return false;}
+  try{
+    const config=JSON.parse(configStr);
+    gameState.fbApp=firebase.initializeApp(config);
+    gameState.fbDb=firebase.database();
+    fbInitialized=true;
+    return true;
+  }catch(e){
+    notify('Firebase配置格式错误：'+e.message);
+    return false;
+  }
+}
+
+function saveFirebaseConfig(){
+  const input=document.getElementById('firebaseConfigInput');
+  const status=document.getElementById('firebaseStatus');
+  try{
+    const config=JSON.parse(input.value.trim());
+    if(!config.apiKey||!config.databaseURL){throw new Error('缺少apiKey或databaseURL');}
+    localStorage.setItem('bingjiao_firebase_config',JSON.stringify(config));
+    status.className='firebase-status ok';
+    status.textContent='✓ 配置已保存';
+    notify('Firebase配置保存成功');
+    // 尝试初始化
+    if(!fbInitialized){initFirebase();}
+  }catch(e){
+    status.className='firebase-status err';
+    status.textContent='✗ '+e.message;
+  }
+}
+
+function generateRoomId(){
+  return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function fbCreateRoom(){
+  const roomId=generateRoomId();
+  gameState.roomId=roomId;
+  const roomRef=gameState.fbDb.ref('rooms/'+roomId);
+  gameState.fbRoomRef=roomRef;
+  
+  const roomData={
+    roomId:roomId,
+    hostName:gameState.myName,
+    createdAt:Date.now(),
+    phase:'lobby',
+    currentAct:1,
+    players:{
+      host:{name:gameState.myName,charId:null,ready:true,isHost:true}
+    },
+    state:{},
+    messages:{}
+  };
+  
+  roomRef.set(roomData).then(()=>{
+    document.getElementById('roomIdDisplay').textContent=roomId;
+    document.getElementById('lobbyPlayerName').textContent=gameState.myName;
+    document.getElementById('hostBadge').classList.remove('hidden');
+    showScreen('lobby');
+    notify('房间创建成功！房间号：'+roomId);
+    fbListenRoom();
+  }).catch(err=>{
+    notify('创建房间失败：'+err.message);
+  });
+  
+  // 设置房间自动清理（2小时后删除）
+  setTimeout(()=>{try{roomRef.remove();}catch(e){}},7200000);
+}
+
+function fbJoinRoom(){
+  const roomId=document.getElementById('roomIdInput').value.trim().toUpperCase();
+  const roomRef=gameState.fbDb.ref('rooms/'+roomId);
+  gameState.fbRoomRef=roomRef;
+  gameState.roomId=roomId;
+  
+  roomRef.once('value').then(snapshot=>{
+    if(!snapshot.exists()){
+      notify('房间不存在或已关闭');
+      return;
+    }
+    const room=snapshot.val();
+    const playerId='p_'+Date.now();
+    gameState.myPlayerId=playerId;
+    
+    // 添加自己到玩家列表
+    roomRef.child('players/'+playerId).set({
+      name:gameState.myName,
+      charId:null,
+      ready:false,
+      isHost:false
+    });
+    
+    document.getElementById('roomIdDisplay').textContent=roomId;
+    document.getElementById('lobbyPlayerName').textContent=gameState.myName;
+    document.getElementById('hostBadge').classList.add('hidden');
+    showScreen('lobby');
+    notify('已加入房间 '+roomId);
+    fbListenRoom();
+  }).catch(err=>{
+    notify('加入房间失败：'+err.message);
+  });
+}
+
+function fbListenRoom(){
+  if(!gameState.fbRoomRef)return;
+  
+  // 监听玩家变化
+  const playersSub=gameState.fbRoomRef.child('players').on('value',snapshot=>{
+    const playersObj=snapshot.val()||{};
+    gameState.players=Object.entries(playersObj).map(([id,p])=>({
+      id:id,
+      name:p.name,
+      charId:p.charId,
+      ready:p.ready,
+      isHost:p.isHost
+    }));
+    updateLobby();
+  });
+  gameState.fbUnsubscribes.push(()=>gameState.fbRoomRef.child('players').off('value',playersSub));
+  
+  // 监听游戏状态
+  const stateSub=gameState.fbRoomRef.child('state').on('value',snapshot=>{
+    const state=snapshot.val();
+    if(state&&!gameState.isHost){
+      // 客户端同步房主状态
+      if(state.phase){gameState.phase=state.phase;}
+      if(state.currentAct!==undefined){gameState.currentAct=state.currentAct;}
+      if(state.phase==='game'){showScreen('game');}
+      else if(state.phase==='ending'){showScreen('ending');}
+      else if(state.phase==='review'){showScreen('review');}
+    }
+  });
+  gameState.fbUnsubscribes.push(()=>gameState.fbRoomRef.child('state').off('value',stateSub));
+  
+  // 监听消息
+  const msgRef=gameState.fbRoomRef.child('messages');
+  const msgSub=msgRef.on('child_added',snapshot=>{
+    const msg=snapshot.val();
+    if(msg&&msg.to&&(msg.to==='all'||msg.to===gameState.myPlayerId||(gameState.isHost&&msg.to==='host'))){
+      handleNetworkMessage(msg);
+    }
+    // 清理旧消息
+    if(Date.now()-msg.timestamp>60000){snapshot.ref.remove();}
+  });
+  gameState.fbUnsubscribes.push(()=>msgRef.off('child_added',msgSub));
+}
+
+function fbBroadcastState(){
+  if(!gameState.isHost||!gameState.fbRoomRef)return;
+  gameState.fbRoomRef.child('state').set({
+    phase:gameState.phase,
+    currentAct:gameState.currentAct,
+    timestamp:Date.now()
+  });
+}
+
+function fbSendMessage(type,data,to){
+  if(!gameState.fbRoomRef)return;
+  const msgRef=gameState.fbRoomRef.child('messages').push();
+  msgRef.set({
+    type:type,
+    data:data,
+    from:gameState.isHost?'host':gameState.myPlayerId,
+    to:to||'all',
+    timestamp:Date.now()
+  });
+}
+
+function fbCleanup(){
+  gameState.fbUnsubscribes.forEach(fn=>{try{fn();}catch(e){}});
+  gameState.fbUnsubscribes=[];
+  if(gameState.isHost&&gameState.fbRoomRef){
+    try{gameState.fbRoomRef.remove();}catch(e){}
+  }
+  gameState.fbRoomRef=null;
+}
+
 // ==================== 微信浏览器检测 ====================
 function isWechat(){
   return /MicroMessenger/i.test(navigator.userAgent);
 }
 if(isWechat()){
   document.addEventListener('DOMContentLoaded',()=>{
+  // 加载已保存的Firebase配置
+  const savedConfig=localStorage.getItem('bingjiao_firebase_config');
+  if(savedConfig){
+    const input=document.getElementById('firebaseConfigInput');
+    if(input){input.value=savedConfig;}
+  }
+  // 自动尝试初始化（如果textarea里有配置）
+  setTimeout(()=>{
+    try{
+      const input=document.getElementById('firebaseConfigInput');
+      if(input&&input.value.trim()){
+        const config=JSON.parse(input.value.trim());
+        if(config.apiKey&&config.databaseURL){
+          localStorage.setItem('bingjiao_firebase_config',JSON.stringify(config));
+          initFirebase();
+          const status=document.getElementById('firebaseStatus');
+          if(status){status.className='firebase-status ok';status.textContent='✓ 已自动配置';}
+        }
+      }
+    }catch(e){}
+  },500);
     const overlay=document.createElement('div');
     overlay.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
     overlay.innerHTML='<div style="color:#e74c3c;font-size:24px;margin-bottom:20px;">⚠️ 不支持微信内置浏览器</div><div style="color:#ccc;font-size:16px;line-height:1.8;text-align:center;max-width:400px;">本游戏使用WebRTC点对点联机技术，微信内置浏览器不支持该功能。<br><br>请点击右上角「···」→「在浏览器中打开」，使用系统自带浏览器（如Safari、Chrome）访问。</div>';
@@ -551,6 +789,11 @@ let gameState = {
   isHost:false,
   peer:null,
   connections:{},
+  // Firebase
+  fbApp:null,
+  fbDb:null,
+  fbRoomRef:null,
+  fbUnsubscribes:[],
   roomId:'',
   myName:'',
   myCharId:null,
@@ -584,44 +827,12 @@ function notify(msg){
 function createRoom(){
   const name=document.getElementById('playerName').value.trim();
   if(!name){notify('请输入名字');return;}
+  if(!initFirebase()){return;}
   gameState.myName=name;
   gameState.isHost=true;
+  gameState.myPlayerId='host';
   notify('正在创建房间，请稍候...');
-  gameState.peer=new Peer();
-  gameState.peer.on('open',id=>{
-    gameState.roomId=id.substring(0,6);
-    document.getElementById('roomIdDisplay').textContent=gameState.roomId;
-    document.getElementById('lobbyPlayerName').textContent=name;
-    document.getElementById('hostBadge').classList.remove('hidden');
-    gameState.players=[{id:'host',name,charId:null,ready:false}];
-    updateLobby();
-    showScreen('lobby');
-    notify('房间创建成功！房间号：'+gameState.roomId);
-  });
-  gameState.peer.on('connection',conn=>{
-    conn.on('open',()=>{
-      conn.on('data',data=>handleClientData(data,conn));
-      conn.on('close',()=>{
-        delete gameState.connections[conn.peer];
-        gameState.players=gameState.players.filter(p=>p.id!==conn.peer);
-        broadcastState();
-        updateLobby();
-      });
-    });
-  });
-  gameState.peer.on('error',err=>{
-    if(err.type==='peer-unavailable'){
-      notify('房间不存在或已关闭，请确认房间号');
-    }else if(err.type==='network'||err.type==='server-error'){
-      notify('联机服务连接失败，建议使用电脑作为房主，或使用单人体验模式');
-    }else{
-      notify('创建房间失败：'+err.type+'，建议使用电脑作为房主');
-    }
-  });
-}
-
-function showJoin(){
-  document.getElementById('joinArea').classList.toggle('hidden');
+  fbCreateRoom();
 }
 
 function joinRoom(){
@@ -629,54 +840,11 @@ function joinRoom(){
   const roomId=document.getElementById('roomIdInput').value.trim();
   if(!name){notify('请输入名字');return;}
   if(!roomId){notify('请输入房间号');return;}
+  if(!initFirebase()){return;}
   gameState.myName=name;
   gameState.isHost=false;
-  // 显示连接中状态
-  const joinBtn=document.querySelector('#joinArea button');
-  if(joinBtn){joinBtn.disabled=true;joinBtn.textContent='正在连接...';}
   notify('正在连接房间 '+roomId+'，请稍候...');
-  let connected=false;
-  const timeout=setTimeout(()=>{
-    if(!connected){
-      notify('连接超时（10秒）。可能原因：1)房间号错误 2)房主已关闭 3)手机-手机流量直连受限，建议房主用电脑WiFi');
-      if(joinBtn){joinBtn.disabled=false;joinBtn.textContent='加入';}
-      if(gameState.peer){try{gameState.peer.destroy();}catch(e){}}
-    }
-  },10000);
-  gameState.peer=new Peer();
-  gameState.peer.on('open',()=>{
-    const conn=gameState.peer.connect(roomId);
-    gameState.connections['host']=conn;
-    conn.on('open',()=>{
-      connected=true;
-      clearTimeout(timeout);
-      conn.send({type:'join',name});
-      document.getElementById('lobbyPlayerName').textContent=name;
-      showScreen('lobby');
-      notify('已加入房间！');
-    });
-    conn.on('data',data=>handleHostData(data));
-    conn.on('close',()=>{
-      notify('与主机断开连接');
-      backToHome();
-    });
-    conn.on('error',()=>{
-      clearTimeout(timeout);
-      notify('连接失败，建议房主使用电脑WiFi创建房间');
-      if(joinBtn){joinBtn.disabled=false;joinBtn.textContent='加入';}
-    });
-  });
-  gameState.peer.on('error',err=>{
-    clearTimeout(timeout);
-    if(joinBtn){joinBtn.disabled=false;joinBtn.textContent='加入';}
-    if(err.type==='peer-unavailable'){
-      notify('房间不存在或已关闭。请确认房间号，注意：手机-手机直连可能受限，建议房主使用电脑');
-    }else if(err.type==='network'||err.type==='server-error'){
-      notify('联机服务连接失败。建议房主使用电脑WiFi，或使用单人体验模式');
-    }else{
-      notify('加入失败：'+err.type+'。建议房主使用电脑WiFi创建房间');
-    }
-  });
+  fbJoinRoom();
 }
 
 function handleClientData(data,conn){
@@ -759,22 +927,16 @@ function broadcast(msg){
 }
 
 function broadcastState(){
-  const state={
-    type:'state',
-    phase:gameState.phase,
-    players:gameState.players,
-    currentAct:gameState.currentAct,
-    unlockedClues:gameState.unlockedClues,
-    votes:gameState.votes
-  };
-  // 给每个玩家发送他们自己的charId
-  Object.entries(gameState.connections).forEach(([id,conn])=>{
-    const p=gameState.players.find(x=>x.id===id);
-    conn.send({...state,myCharId:p?p.charId:null});
+  if(!gameState.isHost)return;
+  // Firebase模式
+  if(gameState.fbRoomRef){
+    fbBroadcastState();
+    return;
+  }
+  // PeerJS模式（兼容）
+  Object.values(gameState.connections).forEach(conn=>{
+    try{conn.send({type:'state',data:{phase:gameState.phase,currentAct:gameState.currentAct}});}catch(e){}
   });
-  // host自己的状态
-  const hostP=gameState.players.find(x=>x.id==='host');
-  gameState.myCharId=hostP?hostP.charId:null;
 }
 
 function toggleReady(){
@@ -1638,6 +1800,7 @@ function showReview(){
 function backToHome(){
   // 清理状态
   if(gameState.peer){try{gameState.peer.destroy();}catch(e){}}
+  fbCleanup();
   gameState={phase:'home',isHost:false,peer:null,connections:{},roomId:'',myName:'',myCharId:null,players:[],currentAct:0,actStartTime:0,unlockedClues:[],hiddenCluesShown:[],chatHistory:[],pmHistory:{},currentPM:null,votes:{},gameStartTime:0,cgIndex:0};
   document.getElementById('playerName').value='';
   document.getElementById('roomIdInput').value='';
