@@ -586,6 +586,7 @@ function createRoom(){
   if(!name){notify('请输入名字');return;}
   gameState.myName=name;
   gameState.isHost=true;
+  notify('正在创建房间，请稍候...');
   gameState.peer=new Peer();
   gameState.peer.on('open',id=>{
     gameState.roomId=id.substring(0,6);
@@ -595,6 +596,7 @@ function createRoom(){
     gameState.players=[{id:'host',name,charId:null,ready:false}];
     updateLobby();
     showScreen('lobby');
+    notify('房间创建成功！房间号：'+gameState.roomId);
   });
   gameState.peer.on('connection',conn=>{
     conn.on('open',()=>{
@@ -629,28 +631,50 @@ function joinRoom(){
   if(!roomId){notify('请输入房间号');return;}
   gameState.myName=name;
   gameState.isHost=false;
+  // 显示连接中状态
+  const joinBtn=document.querySelector('#joinArea button');
+  if(joinBtn){joinBtn.disabled=true;joinBtn.textContent='正在连接...';}
+  notify('正在连接房间 '+roomId+'，请稍候...');
+  let connected=false;
+  const timeout=setTimeout(()=>{
+    if(!connected){
+      notify('连接超时（10秒）。可能原因：1)房间号错误 2)房主已关闭 3)手机-手机流量直连受限，建议房主用电脑WiFi');
+      if(joinBtn){joinBtn.disabled=false;joinBtn.textContent='加入';}
+      if(gameState.peer){try{gameState.peer.destroy();}catch(e){}}
+    }
+  },10000);
   gameState.peer=new Peer();
   gameState.peer.on('open',()=>{
     const conn=gameState.peer.connect(roomId);
     gameState.connections['host']=conn;
     conn.on('open',()=>{
+      connected=true;
+      clearTimeout(timeout);
       conn.send({type:'join',name});
       document.getElementById('lobbyPlayerName').textContent=name;
       showScreen('lobby');
+      notify('已加入房间！');
     });
     conn.on('data',data=>handleHostData(data));
     conn.on('close',()=>{
       notify('与主机断开连接');
       backToHome();
     });
+    conn.on('error',()=>{
+      clearTimeout(timeout);
+      notify('连接失败，建议房主使用电脑WiFi创建房间');
+      if(joinBtn){joinBtn.disabled=false;joinBtn.textContent='加入';}
+    });
   });
   gameState.peer.on('error',err=>{
+    clearTimeout(timeout);
+    if(joinBtn){joinBtn.disabled=false;joinBtn.textContent='加入';}
     if(err.type==='peer-unavailable'){
-      notify('房间不存在或已关闭。注意：手机-手机直连可能受限，建议房主使用电脑');
+      notify('房间不存在或已关闭。请确认房间号，注意：手机-手机直连可能受限，建议房主使用电脑');
     }else if(err.type==='network'||err.type==='server-error'){
-      notify('联机服务连接失败。手机-手机直连可能受限，建议房主使用电脑，或使用单人体验模式');
+      notify('联机服务连接失败。建议房主使用电脑WiFi，或使用单人体验模式');
     }else{
-      notify('加入失败：'+err.type+'。手机-手机直连可能受限，建议房主使用电脑');
+      notify('加入失败：'+err.type+'。建议房主使用电脑WiFi创建房间');
     }
   });
 }
