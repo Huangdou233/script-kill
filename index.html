@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>病娇男孩的精分日记 - 现代惊悚剧本杀</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;overflow:hidden;height:100vh}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+
+/* 首页 */
+#home{background:radial-gradient(ellipse at center,#1a0a0a 0%,#0a0a0a 70%);align-items:center;justify-content:center;text-align:center}
+#home h1{font-size:72px;color:#8b0000;text-shadow:0 0 30px #8b0000,0 0 60px #4a0000;letter-spacing:20px;margin-bottom:10px;animation:flicker 3s infinite}
+#home .subtitle{color:#666;font-size:16px;letter-spacing:8px;margin-bottom:50px}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:0.85}52%{opacity:0.6}54%{opacity:1}}
+.home-box{background:rgba(20,10,10,0.9);border:1px solid #3a2020;border-radius:8px;padding:30px 40px;width:400px;max-width:90vw}
+.home-box h3{color:#a08060;margin-bottom:20px;font-size:18px}
+.home-box input{width:100%;padding:12px;background:#1a1010;border:1px solid #3a2020;color:#d4c5a9;border-radius:4px;margin-bottom:12px;font-size:14px}
+.home-box input:focus{outline:none;border-color:#8b0000}
+.btn{padding:12px 24px;background:linear-gradient(135deg,#4a0000,#2a0000);border:1px solid #6a2020;color:#d4c5a9;border-radius:4px;cursor:pointer;font-size:14px;transition:all 0.3s;letter-spacing:2px}
+.btn:hover{background:linear-gradient(135deg,#6a0000,#4a0000);box-shadow:0 0 15px rgba(139,0,0,0.5)}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,#8b0000,#5a0000);border-color:#a02020}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.divider{display:flex;align-items:center;margin:15px 0;color:#555;font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#333}
+.divider span{padding:0 10px}
+
+/* 等待室 */
+#lobby{background:#0a0a0a;padding:20px}
+.lobby-header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;background:rgba(20,10,10,0.9);border:1px solid #3a2020;border-radius:8px;margin-bottom:20px}
+.room-id{color:#a08060;font-size:14px}
+.room-id span{color:#d4a060;font-weight:bold;font-size:18px;letter-spacing:2px}
+.player-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;flex:1;overflow-y:auto;padding:10px}
+.player-card{background:rgba(20,10,10,0.8);border:1px solid #3a2020;border-radius:8px;padding:15px;text-align:center;transition:all 0.3s}
+.player-card.ready{border-color:#2a6a2a;box-shadow:0 0 10px rgba(42,106,42,0.3)}
+.player-card .avatar{width:50px;height:50px;border-radius:50%;background:#2a1a1a;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.player-card .name{color:#d4c5a9;font-size:14px;margin-bottom:4px}
+.player-card .status{font-size:12px;color:#666}
+.player-card.ready .status{color:#4a8a4a}
+.lobby-footer{text-align:center;padding:15px}
+
+/* 开场CG */
+#cg{background:#000;align-items:center;justify-content:center;text-align:center;position:relative}
+.cg-text{font-size:24px;color:#8b0000;max-width:700px;line-height:2;opacity:0;transition:opacity 1.5s;text-shadow:0 0 20px #4a0000}
+.cg-text.show{opacity:1}
+.cg-skip{position:absolute;bottom:30px;right:30px;color:#555;font-size:12px;cursor:pointer}
+
+/* 游戏主界面 */
+#game{background:#0a0a0a}
+.game-header{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:rgba(15,8,8,0.95);border-bottom:1px solid #2a1515;z-index:10}
+.act-title{color:#a08060;font-size:16px;letter-spacing:2px}
+.player-info{display:flex;align-items:center;gap:10px;font-size:13px}
+.player-info .char-name{color:#d4a060;font-weight:bold}
+.game-body{flex:1;display:flex;overflow:hidden}
+.sidebar{width:220px;background:rgba(15,8,8,0.9);border-right:1px solid #2a1515;display:flex;flex-direction:column}
+.sidebar-tab{padding:12px 16px;border-bottom:1px solid #1a0f0f;cursor:pointer;font-size:13px;color:#888;transition:all 0.2s;display:flex;justify-content:space-between;align-items:center}
+.sidebar-tab:hover{background:rgba(60,20,20,0.3);color:#aaa}
+.sidebar-tab.active{background:rgba(80,20,20,0.4);color:#d4a060;border-left:3px solid #8b0000}
+.sidebar-tab .badge{background:#8b0000;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center}
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.content-area{flex:1;overflow-y:auto;padding:20px}
+.chat-area{height:180px;background:rgba(10,5,5,0.9);border-top:1px solid #2a1515;display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;padding:10px 15px;font-size:13px}
+.chat-msg{margin-bottom:6px;line-height:1.5}
+.chat-msg .sender{color:#a08060;font-weight:bold;margin-right:6px}
+.chat-msg.system{color:#8b0000;font-style:italic}
+.chat-msg.dm{color:#d4a060;background:rgba(139,0,0,0.08);padding:8px 12px;border-radius:6px;border-left:3px solid #8b0000;margin:8px 0}
+.chat-msg.dm .sender{color:#8b0000;font-weight:bold}
+.chat-msg.dm .dm-tag{display:inline-block;background:#8b0000;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.dm-typing{color:#666;font-style:italic;font-size:12px;padding:4px 0}
+.chat-input{display:flex;padding:8px;border-top:1px solid #2a1515}
+.chat-input input{flex:1;padding:8px 12px;background:#1a1010;border:1px solid #3a2020;color:#d4c5a9;border-radius:4px;font-size:13px}
+.chat-input input:focus{outline:none;border-color:#8b0000}
+.chat-input button{margin-left:8px;padding:8px 16px}
+
+/* 剧本内容 */
+.script-content{background:rgba(20,10,10,0.6);border:1px solid #2a1515;border-radius:8px;padding:25px;line-height:2;font-size:14px}
+.script-content h3{color:#a08060;margin-bottom:15px;font-size:18px;border-bottom:1px solid #2a1515;padding-bottom:8px}
+.script-content .secret{background:rgba(80,20,20,0.3);border-left:3px solid #8b0000;padding:12px;margin:12px 0;border-radius:0 4px 4px 0}
+.script-content .secret-label{color:#8b0000;font-weight:bold;font-size:12px;margin-bottom:4px}
+
+/* 线索 */
+.clue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.clue-card{background:rgba(20,10,10,0.8);border:1px solid #3a2020;border-radius:8px;padding:15px;cursor:pointer;transition:all 0.3s}
+.clue-card:hover{border-color:#8b0000;transform:translateY(-2px)}
+.clue-card.locked{opacity:0.5;cursor:not-allowed}
+.clue-card .clue-title{color:#d4a060;font-weight:bold;margin-bottom:8px;font-size:14px}
+.clue-card .clue-desc{color:#888;font-size:12px;line-height:1.6}
+.clue-card.unlocked .clue-desc{color:#bbb}
+.clue-detail{position:fixed;inset:0;background:rgba(0,0,0,0.9);display:none;align-items:center;justify-content:center;z-index:100}
+.clue-detail.show{display:flex}
+.clue-detail-box{background:#1a0f0f;border:1px solid #5a2020;border-radius:8px;padding:30px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto}
+.clue-detail-box h3{color:#d4a060;margin-bottom:15px;font-size:20px}
+.clue-detail-box p{line-height:1.8;color:#bbb;font-size:14px;margin-bottom:10px}
+
+/* 私聊 */
+.pm-list{display:flex;flex-direction:column;gap:8px}
+.pm-user{padding:12px;background:rgba(20,10,10,0.6);border:1px solid #2a1515;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.pm-user:hover{border-color:#5a2020}
+.pm-window{position:fixed;bottom:200px;right:20px;width:300px;height:400px;background:#1a0f0f;border:1px solid #5a2020;border-radius:8px;display:none;flex-direction:column;z-index:50}
+.pm-window.show{display:flex}
+.pm-header{padding:10px 15px;background:rgba(80,20,20,0.3);border-bottom:1px solid #3a2020;display:flex;justify-content:space-between;align-items:center}
+.pm-header .close{cursor:pointer;color:#888}
+.pm-messages{flex:1;overflow-y:auto;padding:10px;font-size:13px}
+.pm-msg{margin-bottom:8px}
+.pm-msg .sender{color:#a08060;font-weight:bold;font-size:11px}
+.pm-input{display:flex;padding:8px;border-top:1px solid #2a1515}
+.pm-input input{flex:1;padding:6px 10px;background:#0f0808;border:1px solid #3a2020;color:#d4c5a9;border-radius:4px;font-size:12px}
+
+/* 投票 */
+.vote-area{text-align:center}
+.vote-area h3{color:#a08060;margin-bottom:20px;font-size:20px}
+.vote-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:700px;margin:0 auto 20px}
+.vote-option{padding:20px;background:rgba(20,10,10,0.8);border:2px solid #3a2020;border-radius:8px;cursor:pointer;transition:all 0.3s}
+.vote-option:hover{border-color:#8b0000}
+.vote-option.selected{border-color:#8b0000;background:rgba(80,20,20,0.4)}
+.vote-option .vname{color:#d4a060;font-weight:bold;font-size:16px;margin-bottom:4px}
+.vote-option .vrole{color:#666;font-size:12px}
+.vote-result{margin-top:20px;padding:20px;background:rgba(20,10,10,0.6);border-radius:8px}
+
+/* 结局 */
+#ending{background:#000;align-items:center;justify-content:center;text-align:center;padding:40px;overflow-y:auto}
+.ending-title{font-size:48px;color:#8b0000;text-shadow:0 0 30px #4a0000;margin-bottom:20px;letter-spacing:10px}
+.ending-text{max-width:700px;line-height:2.2;font-size:15px;color:#bbb;margin-bottom:30px}
+.ending-btn{margin-top:20px}
+
+/* 复盘 */
+#review{background:#0a0a0a;padding:30px;overflow-y:auto}
+.review-header{text-align:center;margin-bottom:30px}
+.review-header h2{color:#8b0000;font-size:32px;letter-spacing:8px;margin-bottom:10px}
+.review-section{background:rgba(20,10,10,0.6);border:1px solid #2a1515;border-radius:8px;padding:25px;margin-bottom:20px;line-height:2;font-size:14px}
+.review-section h3{color:#a08060;margin-bottom:15px;font-size:18px;border-bottom:1px solid #2a1515;padding-bottom:8px}
+.review-section h4{color:#d4a060;margin:15px 0 8px;font-size:15px}
+
+/* 通用 */
+.hidden{display:none!important}
+.scrollbar::-webkit-scrollbar{width:6px}
+.scrollbar::-webkit-scrollbar-track{background:#0a0505}
+.scrollbar::-webkit-scrollbar-thumb{background:#3a2020;border-radius:3px}
+.timer{color:#8b0000;font-weight:bold}
+.notification{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(80,20,20,0.95);border:1px solid #8b0000;color:#d4c5a9;padding:12px 24px;border-radius:6px;z-index:200;animation:slideDown 0.3s}
+@keyframes slideDown{from{top:-50px;opacity:0}to{top:20px;opacity:1}}
+
+/* 单人模式角色切换器 */
+.solo-char-switch{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.solo-char-btn{padding:4px 10px;background:rgba(40,20,20,0.8);border:1px solid #3a2020;color:#888;border-radius:4px;cursor:pointer;font-size:11px;transition:all 0.2s}
+.solo-char-btn:hover{border-color:#5a3030;color:#aaa}
+.solo-char-btn.active{background:rgba(80,20,20,0.6);border-color:#8b0000;color:#d4a060}
+.solo-badge{background:#2a6a2a;color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;margin-left:6px}
+.music-toggle{background:rgba(40,20,20,0.8);border:1px solid #3a2020;color:#d4a060;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;margin-left:8px}
+.music-toggle:hover{background:rgba(80,20,20,0.6);border-color:#8b0000}
+.music-toggle.playing{color:#8b0000;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* ============ 响应式：手机端 ============ */
+@media (max-width: 768px){
+  #home h1{font-size:48px;letter-spacing:12px}
+  #home .subtitle{font-size:12px;letter-spacing:4px}
+  .home-box{width:90vw;padding:20px}
+  .home-box h3{font-size:16px}
+  .btn{padding:14px 20px;font-size:14px;min-height:44px}
+  .home-box input{padding:14px;font-size:16px}
+
+  .lobby-header{padding:10px 12px;font-size:13px;flex-wrap:wrap;gap:8px}
+  .room-id span{font-size:16px}
+  .player-list{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}
+  .player-card{padding:12px 8px}
+  .player-card .avatar{width:40px;height:40px;font-size:20px}
+  .player-card .name{font-size:13px}
+  .lobby-footer{padding:12px;display:flex;gap:8px}
+  .lobby-footer .btn{flex:1}
+
+  .cg-text{font-size:18px;padding:0 20px;line-height:1.8}
+
+  .game-header{padding:8px 12px;font-size:12px;flex-wrap:wrap;gap:4px}
+  .act-title{font-size:14px}
+  .player-info{font-size:12px}
+  .game-body{flex-direction:column}
+  .sidebar{width:100%;height:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid #2a1515}
+  .sidebar-tab{padding:10px 14px;border-bottom:none;border-right:1px solid #1a0f0f;white-space:nowrap;font-size:12px;min-width:fit-content}
+  .sidebar-tab.active{border-left:none;border-bottom:3px solid #8b0000}
+  .main-area{flex:1}
+  .content-area{padding:12px}
+  .chat-area{height:140px}
+  .chat-messages{padding:8px 10px;font-size:12px}
+  .chat-input input{padding:10px;font-size:14px}
+  .chat-input button{padding:10px 14px;font-size:13px}
+
+  .script-content{padding:15px;font-size:13px;line-height:1.8}
+  .script-content h3{font-size:16px}
+  .clue-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .clue-card{padding:10px}
+  .clue-card .clue-title{font-size:13px}
+  .clue-card .clue-desc{font-size:11px}
+  .clue-detail-box{width:95%;padding:20px}
+  .clue-detail-box h3{font-size:18px}
+  .clue-detail-box p{font-size:13px}
+
+  .pm-window{width:90vw;right:5vw;left:5vw;height:60vh;bottom:120px}
+  .pm-user{padding:10px;font-size:13px}
+
+  .vote-options{grid-template-columns:1fr;gap:8px}
+  .vote-option{padding:14px}
+  .vote-option .vname{font-size:14px}
+
+  .ending-title{font-size:32px;letter-spacing:6px}
+  .ending-text{font-size:13px;line-height:2;padding:0 15px}
+  .review-section{padding:15px;font-size:13px;line-height:1.8}
+  .review-header h2{font-size:24px;letter-spacing:4px}
+
+  .top-bar-buttons{gap:6px}
+  .top-btn{width:32px;height:32px;font-size:14px}
+}
+
+@media (max-width: 480px){
+  #home h1{font-size:36px;letter-spacing:8px}
+  .player-list{grid-template-columns:1fr}
+  .clue-grid{grid-template-columns:1fr}
+  .cg-text{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- 首页 -->
+<div id="home" class="screen active">
+  <h1>病娇男孩的<br>精分日记</h1>
+  <div class="subtitle">人 格 分 裂 · 地 下 室 囚 禁 · 日 记 还 原</div>
+  <div class="home-box">
+    <h3>7人剧本 · 180-240分钟</h3>
+    <input type="text" id="playerName" placeholder="输入你的名字" maxlength="10">
+    <div class="btn-group" style="margin-bottom:15px">
+      <button class="btn btn-primary" onclick="createRoom()">创建房间</button>
+      <button class="btn" onclick="showJoin()">加入房间</button>
+    </div>
+    <div class="divider"><span>或</span></div>
+    <button class="btn" onclick="startSoloMode()" style="width:100%;background:linear-gradient(135deg,#2a4a2a,#1a3a1a);border-color:#3a6a3a">🎭 单人体验模式</button>
+    <div id="joinArea" class="hidden">
+      <div class="divider"><span>或</span></div>
+      <input type="text" id="roomIdInput" placeholder="输入房间号" maxlength="6">
+      <button class="btn btn-primary" onclick="joinRoom()" style="width:100%">加入</button>
+    </div>
+  </div>
+  <div style="margin-top:30px;color:#444;font-size:12px">纯前端WebRTC联机 · 无需服务器 · 打开即玩<br><span style="color:#888;font-size:11px;">💡 手机-手机直连可能受限，建议房主使用电脑；联机失败可使用「单人体验模式」离线游玩</span></div>
+</div>
+
+<!-- 等待室 -->
+<div id="lobby" class="screen">
+  <div class="lobby-header">
+    <div class="room-id">房间号：<span id="roomIdDisplay"></span></div>
+    <div><span id="lobbyPlayerName"></span> <span id="hostBadge" class="hidden" style="color:#8b0000">[主持人]</span></div>
+  </div>
+  <div class="player-list scrollbar" id="playerList"></div>
+  <div class="lobby-footer">
+    <button class="btn" onclick="toggleReady()" id="readyBtn">准备</button>
+    <button class="btn btn-primary hidden" id="startBtn" onclick="startGame()">开始游戏（需全部准备）</button>
+  </div>
+</div>
+
+<!-- 开场CG -->
+<div id="cg" class="screen">
+  <div class="cg-text" id="cgText"></div>
+  <div class="cg-skip" onclick="skipCG()">点击跳过 ▶</div>
+</div>
+
+<!-- 游戏主界面 -->
+<div id="game" class="screen">
+  <div class="game-header">
+    <div class="act-title" id="actTitle">第一幕</div>
+    <div class="player-info">
+      <span id="soloBadge" class="solo-badge hidden">单人模式</span>
+      <span>你是：</span><span class="char-name" id="myCharName">未分配</span>
+      <span class="timer" id="gameTimer"></span>
+      <button class="music-toggle" id="musicToggle" onclick="toggleBGM()" title="背景音乐">♪</button>
+    </div>
+    <div class="solo-char-switch hidden" id="soloCharSwitch"></div>
+  </div>
+  <div class="game-body">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main-area">
+      <div class="content-area scrollbar" id="contentArea"></div>
+      <div class="chat-area">
+        <div class="chat-messages scrollbar" id="chatMessages"></div>
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="输入公聊内容..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn" onclick="sendChat()">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 线索详情弹窗 -->
+<div class="clue-detail" id="clueDetail" onclick="closeClueDetail()">
+  <div class="clue-detail-box" onclick="event.stopPropagation()">
+    <h3 id="clueDetailTitle"></h3>
+    <p id="clueDetailContent"></p>
+    <button class="btn" onclick="closeClueDetail()" style="margin-top:15px">关闭</button>
+  </div>
+</div>
+
+<!-- 私聊窗口 -->
+<div class="pm-window" id="pmWindow">
+  <div class="pm-header">
+    <span id="pmTargetName">私聊</span>
+    <span class="close" onclick="closePM()">✕</span>
+  </div>
+  <div class="pm-messages scrollbar" id="pmMessages"></div>
+  <div class="pm-input">
+    <input type="text" id="pmInput" placeholder="私聊内容..." onkeydown="if(event.key==='Enter')sendPM()">
+    <button class="btn" onclick="sendPM()">发送</button>
+  </div>
+</div>
+
+<!-- 结局 -->
+<div id="ending" class="screen">
+  <div class="ending-title" id="endingTitle"></div>
+  <div class="ending-text" id="endingText"></div>
+  <button class="btn btn-primary ending-btn" onclick="showReview()">查看完整复盘</button>
+  <button class="btn ending-btn" onclick="backToHome()" style="margin-top:10px">返回首页</button>
+</div>
+
+<!-- 复盘 -->
+<div id="review" class="screen scrollbar">
+  <div class="review-header">
+    <h2>完 整 复 盘</h2>
+    <div style="color:#666;font-size:14px">《病娇男孩的精分日记》真相还原</div>
+  </div>
+  <div id="reviewContent"></div>
+  <div style="text-align:center;padding:20px">
+    <button class="btn" onclick="backToHome()">返回首页</button>
+  </div>
+</div>
+
+<script>
+// ==================== 剧本数据 ====================
+const SCRIPT = {
+  title: '病娇男孩的精分日记',
+  cgLines: [
+    '我叫萧何。',
+    '我一生的时间，是别人的七分之一，生命的厚度却是别人的七倍。',
+    '因为这具身体里住着七个"我"。',
+    '但别误会，我们可不像电影里那些暴戾和不可理喻的分裂人格。',
+    '为了能更好的同处，我们分别取名星期一至星期日。',
+    '事实上，我们也是按照一周7天轮流出现，拥有自己独立的生活。',
+    '我们之间从未打过照面，便签条上的文字是我们沟通的唯一途径。',
+    '除此之外，每个人都有一本日记，记录着自己的小秘密。',
+    '我们彼此约定，绝对不能偷看其他人的日记。',
+    '总之，我有七个我，我便拥有了更丰盈的生命和更孤单的生活。',
+    '热闹是我的，孤独也是我的。',
+    '直到那一天，一切都开始不对劲了……',
+    '便签条上出现了不属于任何人的字迹。',
+    '日记里多了我们没写过的内容。',
+    '而冰箱里，似乎藏着一个不能说的秘密。'
+  ],
+  background: '萧何，24岁，患有解离性身份障碍（DID），体内有7个人格，分别以星期一到星期日命名。他们按照一周7天轮流出现，通过便签条沟通，每个人格有一本独立的私人日记，约定互不偷看。萧何的父母早逝，由奶奶抚养长大。故事的核心人物宁浩，有着极其黑暗的童年：小时候目睹父亲上吊自杀，竟给父亲尸体穿上孕妇装、剖开肚子钻了进去。后来被亲生父亲宁海川（M市首富）接走，但宁浩从不承认这个父亲。宁浩患有严重交友障碍，2009年遇到智商只有十岁的吴安顺，两人策划了多起绑架杀人案——那些被绑架的孩子都因为"不愿意和宁浩做朋友"而被杀害。2010年，宁浩遇到了精神分裂的萧何，认为自己终于交到了真正的朋友。在吴安顺配合下，宁浩制造爆炸假死，真正的萧何主人格"星期一"在爆炸中身亡，而宁浩则取代了"星期一"的位置，照顾其他六个人格。2020年萧何生日，六个人格许下不同愿望，宁浩找到昏迷醒来的吴安顺帮他们完成了愿望，随后逼吴安顺自首。宁海川因未找到宁浩尸体，怀疑儿子还活着，收买了吴安顺的哥哥吴安利。吴安利审问了萧何的七个人格，宁浩为保护真相勒死了吴安利，却被注射了治疗精神分裂的违禁品陷入昏迷。醒来后宁浩将现场制造成密室，帮萧何洗脱嫌疑。但违禁品导致萧何的人格逐渐消失，每消失一个，宁浩就多扮演一个、替他们写日记，最后只剩下患抑郁症的星期日。星期日得知真相后割腕自杀，宁浩无法接受，偷走萧何的尸体放进冰箱，让萧何永远陪在他身边。',
+  characters: [
+    {
+      id:'mon', name:'星期一', gender:'男', age:24,
+      avatar:'😶',
+      desc:'温和的主人格，萧何的"最初"。',
+      publicInfo:'星期一是第一个出现的人格，也是最温和的一个。他在一家书店工作，性格安静，喜欢读书。他是7个人格中最"正常"的，也是其他人格都依赖的存在。他对便签条上的异常最敏感，总是第一个发现不对劲。',
+      secret:'你最近发现，自己的记忆有严重的断层。你不记得2010年之前的任何事情，而且你发现，日记里"星期一"写的内容，有些你根本不记得写过。更可怕的是，你在镜子里看自己的时候，有时候会觉得那张脸很陌生——你开始怀疑，自己到底是不是"真正"的星期一。',
+      script:{
+        act1:'你醒来时，发现便签条上多了一行字，不是你们任何人的字迹："他快醒了。"你不知道这是谁写的。你翻了翻自己的日记，发现最后几页的字迹虽然像你的，但你完全不记得写过。你感到一阵寒意——在你们7个人格之外，还有谁在写东西？',
+        act2:'搜证时你发现了一张2010年的旧报纸，上面报道了一起爆炸案，死者名单里有一个名字让你浑身发冷——"萧何，男，8岁"。你不记得有过爆炸，更不记得自己死过。你开始怀疑：2010年到底发生了什么？现在的你，真的是你吗？',
+        act3:'你在星期日的隐藏日记里看到了一句话："你不是萧何，你是宁浩。星期一在2010年就死了。"你感到天旋地转。你想起了那些记忆空白，想起了便签条上陌生的字迹，想起了冰箱里奇怪的味道……难道，你真的不是萧何？那你是谁？真正的星期一，又去了哪里？'
+      }
+    },
+    {
+      id:'tue', name:'星期二', gender:'男', age:24,
+      avatar:'📋',
+      desc:'理性的管理者，负责安排生活。',
+      publicInfo:'星期二是7个人格中最理性的一个，他负责管理萧何的财务、日程和健康。他像一台精密的机器，把一切都安排得井井有条。他是唯一会主动看心理医生的人格，他认为情感是不必要的消耗。',
+      secret:'你发现银行账户有异常支出。每个月都有一笔钱转到一个陌生账户，而且最近3个月，支出越来越频繁。你查了一下，收款人叫"吴安顺"。你不认识这个人，也不记得设置过这笔转账。更奇怪的是，你发现最近的超市购物小票上，买的食物越来越多，但你们根本吃不完——有人在替"不存在的人"买东西。',
+      script:{
+        act1:'你按照惯例检查了这个月的账单，发现了那笔异常转账。你在便签条上问了其他人，没有人承认。你开始怀疑，是某个人格在瞒着你做什么。你决定暗中调查。',
+        act2:'搜证时你找到了一份医院的处方单，上面是一种治疗精神分裂的违禁药品，这种药会导致人格逐渐消失。处方日期是3个月前。你还发现了一份购物清单，上面的食物量是正常的3倍——有人在喂3个人吃饭，但你们只有7个人格，而且最近总是有人格"睡过头"不出现。',
+        act3:'你终于查到了吴安顺的身份——一个智商只有十岁的绑架犯，2010年因爆炸案昏迷，3个月前才醒来。你意识到，有人格在和这个危险人物接触。更让你恐慌的是，你发现这个月的便签条上，星期三和星期五的字迹，和上个月不一样了——有人在模仿他们的字迹写便签。'
+      }
+    },
+    {
+      id:'wed', name:'星期三', gender:'男', age:24,
+      avatar:'🎨',
+      desc:'敏感的艺术家，用画笔记录潜意识。',
+      publicInfo:'星期三是一个画家，他的画风格黑暗压抑，但意外地受欢迎。他敏感多思，是7个人格中最有艺术天赋的。他经常说自己能"看到"一些别人看不到的东西，他的画总是预言着什么。',
+      secret:'你的画里总是出现同一个男人——大约30岁，很瘦，眼神偏执。你不认识他，但每次画到他，你都会莫名地流泪。你问过其他人格，没有人认识这个人。你开始怀疑，这个男人存在于你的潜意识深处，他和你们的过去有着某种联系。',
+      script:{
+        act1:'你今天又画了一幅画，画的是一个地下室，一个男人被铁链锁在墙上，7个影子围着他。你不知道自己为什么画这个，但画完后你哭了很久。你在便签条上写了这幅画的内容，问其他人有没有类似的梦境。没有人回答你。',
+        act2:'搜证时你在画室角落发现了一幅你完全不记得画过的画。画上是一个男孩，穿着孕妇装，肚子被剖开，另一个男孩从肚子里钻出来。画的右下角有一个签名，不是你的字迹——"宁浩"。你终于想起了什么：7岁时，你被一个叫宁浩的男孩关在地下室，他给你看了他父亲的尸体，那具尸体穿着孕妇装，肚子被剖开。',
+        act3:'你在隐藏线索中看到了宁浩的照片——就是你画里的那个男人。你完整地想起了一切：2009年，你被宁浩绑架，关在地下室。宁浩说他想和你做朋友，你答应了，所以他没有杀你。在地下室的日子里，他是你唯一的陪伴。你对他的感情，是恐惧，也是依赖。2010年的爆炸，是他策划的，他说要"永远和你在一起"。'
+      }
+    },
+    {
+      id:'thu', name:'星期四', gender:'男', age:24,
+      avatar:'😡',
+      desc:'暴躁的保护者，有暴力倾向。',
+      publicInfo:'星期四是7个人格中最暴躁的一个，他有严重的暴力倾向，曾经因为打人被拘留过。他认为自己是"保护者"，负责在危险时刻保护其他人格。他对星期一有特殊的保护欲，认为星期一太软弱，需要他来守护。',
+      secret:'你记得自己杀过一个人。那是几个月前的事，你在一个房间里和一个男人发生了冲突，你用麻绳勒住了他的脖子。但你不记得那个男人是谁，也不记得后来发生了什么。你只记得他临死前说的一句话："你不是萧何，你是宁浩。"你把这件事写在了日记里，但第二天，那页日记就被撕掉了。',
+      script:{
+        act1:'你最近总是做同一个梦：一个陌生男人向你冲过来，你手里拿着麻绳。每次梦到这里你就会惊醒，手上全是汗。你知道这不是梦——这是记忆。你杀过人。你在便签条上试探性地问其他人，有没有人记得几个月前发生过什么。没有人回答。',
+        act2:'搜证时你在玄关的鞋柜里找到了一卷麻绳，上面有暗红色的痕迹——是血。你认得这卷麻绳，就是你梦里用的那卷。你还在客厅发现了挣扎的痕迹，茶几角有撞击的凹痕。你开始恐慌：你杀的那个人，尸体去哪了？是谁帮你处理的？',
+        act3:'你终于完整地想起了那天的事：几个月前，一个叫吴安利的男人闯进了家里，他说他是吴安顺的哥哥，他要找宁浩。你和他打了起来，你勒死了他。但你也被他注射了一针什么东西，然后就失去了意识。等你醒来时，现场已经被清理干净了，被布置成了一个密室。是星期一帮你处理的——但星期一为什么要帮你？他到底知道多少？'
+      }
+    },
+    {
+      id:'fri', name:'星期五', gender:'男', age:24,
+      avatar:'🍖',
+      desc:'胆小的吃货，总是在害怕。',
+      publicInfo:'星期五是7个人格中最胆小的一个，他总是在害怕，害怕黑暗，害怕陌生人，甚至害怕其他人格。他很少出门，大部分时间都躲在家里吃东西。他是7个人格中最"弱"的，经常被星期四骂"没用"。但他有一个特点：他的味觉最灵敏，他能尝出食物里最细微的差别。',
+      secret:'你最近发现，冰箱里的食物总是莫名其妙地减少。你明明记得自己买了很多吃的，但每次打开冰箱，都少了一半。更奇怪的是，你最近总是吃到一种你不喜欢的菜——红烧肉。你从来不吃红烧肉，但最近的便签条上，"星期五"写了好几次"今天吃了红烧肉，很好吃"。你怀疑，有人在冒充你。',
+      script:{
+        act1:'你今天又发现冰箱里的食物少了。你在便签条上抱怨了这件事，星期二说可能是你记错了。但你确定自己没记错——你对食物的记忆比任何人都清楚。你开始怀疑，是不是有人格在你不知道的时候，用了你的身体吃东西。',
+        act2:'搜证时你在厨房发现了一张外卖订单，是3天前的星期五——也就是你应该掌控身体的那天。订单上是红烧肉、糖醋排骨、油炸鸡腿——全都是你不吃的东西。但订单的收货电话是你的，地址也是你家。你还在垃圾桶里发现了对应的餐盒。这意味着，3天前的星期五，不是你。',
+        act3:'你在隐藏线索中看到了一份医疗报告，上面写着"患者萧何，因注射违禁药物导致人格解离，部分人格已进入休眠状态"。报告日期是3个月前。你终于明白了：你们中的一些人格，已经"消失"了。而那些消失的人格的位置，被某个人顶替了——他在替他们写便签、写日记、吃东西、生活。你开始恐慌：下一个消失的，会不会是你？'
+      }
+    },
+    {
+      id:'sat', name:'星期六', gender:'男', age:24,
+      avatar:'🎉',
+      desc:'享乐主义者，喜欢社交和玩乐。',
+      publicInfo:'星期六是7个人格中最外向的一个，他喜欢出去玩，喜欢交朋友，是7个人格中社交圈最广的。他认为人生苦短，应该及时行乐。他经常在便签条上抱怨其他人格太无趣，把生活过得一团糟。他是唯一会主动谈恋爱的人格，但每次都因为"人格切换"而告吹。',
+      secret:'你发现手机里有一张照片，是你和一个陌生男人在酒吧的合影，拍摄日期是上个月的星期六——也就是你应该掌控身体的那天。你不记得拍过这张照片，也不认识这个男人。但照片里的"你"，笑得很开心，那种笑是你从来没有过的——温柔、依赖，甚至有些痴迷。你开始怀疑，那天的"星期六"，不是你。',
+      script:{
+        act1:'你翻手机时发现了那张合影。你在便签条上问了其他人，没有人承认是自己拍的。你开始怀疑，在你们7个人格之外，还有第8个人格——或者，是某个人格在冒充你。你决定暗中调查。',
+        act2:'搜证时你在宁浩的遗物里发现了一部手机，手机里有很多照片，都是宁浩和"萧何"的合影。但照片里的"萧何"，表情和你完全不一样——那是一种你从未有过的表情，温柔、依赖，甚至有些病态的痴迷。你还发现了聊天记录，宁浩对"萧何"说："我帮你完成了所有愿望，你永远都是我最好的朋友。"',
+        act3:'你终于认出了合影里的男人——他就是宁浩。你想起了上个月的那天：你在酒吧遇到了一个男人，他说他认识你，说你们是"最好的朋友"。你和他聊了很久，他对你的一切都了如指掌。但第二天你醒来时，完全不记得这件事。现在你明白了：那天和宁浩见面的，不是你，是"星期一"。而星期一，就是宁浩。'
+      }
+    },
+    {
+      id:'sun', name:'星期日', gender:'男', age:24,
+      avatar:'🌙',
+      desc:'抑郁的守秘者，知道全部真相。',
+      publicInfo:'星期日是7个人格中最沉默的一个，他很少在便签条上说话，每次出现都只写几句消极的话。其他人格都觉得他很阴郁，但又莫名地信任他。他是7个人格中最"老"的——他说自己记得所有事，从7岁到现在。他总是在日记里留下一些意味深长的话，像是在暗示什么。',
+      secret:'你知道全部真相。你知道7岁时发生了什么，知道宁浩是谁，知道2010年的爆炸，知道星期一已经死了，知道现在的"星期一"是宁浩假扮的，知道吴安利是被宁浩（借星期四的手）杀的，知道人格正在一个个消失，也知道冰箱里藏着什么。你一直不说，因为你怕——你怕真相会毁了这个家。但你也知道，你撑不了多久了。',
+      script:{
+        act1:'你在便签条上写了一句话："他快醒了。"你知道其他人看不懂，但你必须写。你感觉到，宁浩的意识正在越来越强，他快要完全掌控这具身体了。你必须在那之前，让所有人知道真相——但你又害怕，真相会让所有人崩溃。',
+        act2:'搜证时你故意引导大家发现了地下室的证据。你知道，是时候了。你在便签条上写下了宁浩的名字，这是你第一次主动提起他。你看着其他人格一个个震惊、崩溃，你心里很痛，但你知道，这是必须的。',
+        act3:'你终于说出了全部真相：7岁时，萧何被宁浩绑架，在地下室产生了6个人格（星期二到星期日）来保护自己。最初的主人格"星期一"在2010年的爆炸中死了。宁浩在爆炸中假死，然后取代了沉睡的星期一，成为了"星期一"。他照顾了你们10年，他以为这样就是"永远在一起"。但几个月前，吴安利的出现打破了平静。宁浩杀了吴安利，却被注射了违禁药，导致人格开始消失。宁浩开始替消失的人格写日记、生活。现在，只剩下你了。你知道，下一个就是你。你已经做好了准备——你选择用自己的方式，结束这一切。'
+      }
+    }
+  ],
+  acts: [
+    {
+      id:1, title:'第一幕：便签条',
+      intro:'你们7个人格，共用着同一具身体。今天是星期一，你们像往常一样，在便签条上交流着各自的生活。但今天的便签条，似乎有些不一样——最后多了一行不属于任何人的字。',
+      duration:30,
+      icebreakers:[
+        '请每个人格做自我介绍，说说你是星期几，你的性格和日常。',
+        '你们平时是怎么通过便签条沟通的？有没有发生过异常？',
+        '你对其他6个人格有什么看法？你们之间的关系如何？'
+      ]
+    },
+    {
+      id:2, title:'第二幕：地下室',
+      intro:'异常越来越多。便签条上的陌生字迹、日记里不属于自己的内容、冰箱里奇怪的味道……你们决定，一起搜索这栋房子——尤其是那个，你们都刻意回避的地下室。',
+      duration:40,
+      clues:[
+        {id:'c1', title:'便签条', location:'冰箱门上', desc:'一沓五颜六色的便签条，是7个人格的沟通工具。', content:'便签条上大部分是7个人格轮流写的日常提醒和留言。但最后几页，出现了一种陌生的字迹，工整而冰冷。最后一张写着："你们以为，只有你们7个吗？"在这行字下面，还有一行更小的字："我等了10年，终于可以永远在一起了。——宁浩"'},
+        {id:'c2', title:'7本日记', location:'卧室书架', desc:'7本不同颜色的日记本，每个人格一本。', content:'7本日记分别对应7个人格，每本都记录着各自的秘密。但仔细对比会发现，最近3个月的日记中，星期三、星期五、星期六的字迹发生了微妙的变化——虽然模仿得很像，但下笔的力度和连笔方式不同。星期日的日记最后一页写着："他在替我们写日记。他以为我们不知道。"'},
+        {id:'c3', title:'2010年旧报纸', location:'书房抽屉', desc:'一份泛黄的旧报纸，报道了一起爆炸案。', content:'报纸日期：2010年7月15日。标题：《废弃工厂爆炸，两名儿童一死一伤》。内容：M市郊区一废弃工厂发生爆炸，8岁男孩萧何当场死亡，另一名9岁男孩宁浩重伤昏迷，同案犯吴安顺（19岁，智力障碍）被警方控制。报道提到，宁浩涉嫌多起绑架杀人案，警方在其住处发现多名儿童遗骸。'},
+        {id:'c4', title:'吴安顺的档案', location:'宁浩遗物', desc:'一份精神病院的出院记录。', content:'姓名：吴安顺。年龄：29岁。智商：相当于10岁儿童。诊断：中度智力障碍，伴随暴力倾向。2010年因爆炸案昏迷，2020年苏醒。出院记录上有一行手写批注："患者声称自己有一个最好的朋友叫萧何，他说要帮朋友完成生日愿望。——2020年8月"'},
+        {id:'c5', title:'宁海川的名片', location:'玄关鞋柜', desc:'一张金色的名片，掉在鞋柜角落。', content:'名片：宁海川，M市宁海集团董事长。背面手写："我知道你还活着。我会找到你。——父亲"。名片上有淡淡的香水味，和萧何身上的味道完全不同。说明最近有陌生人来过家里。'},
+        {id:'c6', title:'吴安利的尸体', location:'客厅密室', desc:'一具开始腐烂的男性尸体，被藏在壁橱后的密室里。', content:'死者：吴安利，男，35岁，吴安顺的哥哥。死因：机械性窒息（被麻绳勒死）。死亡时间：约3个月前。现场被精心布置成密室：门窗从内部反锁，没有外人闯入痕迹。尸体口袋里有一张照片，是他和弟弟吴安顺的合影，背面写着："弟弟，我会帮你找到宁浩。"'},
+        {id:'c7', title:'违禁药品注射器', location:'卫生间垃圾桶', desc:'一支用过的注射器，里面有残留药液。', content:'注射器内残留药液经检测为"氯氮平超量制剂"——一种治疗精神分裂的违禁药品，超量使用会导致人格解离、记忆混乱，严重时人格会永久消失。注射器上有两组指纹：一组属于萧何，另一组属于死者吴安利。说明吴安利在死前给萧何注射了这种药。'},
+        {id:'c8', title:'冰箱里的秘密', location:'厨房冰箱', desc:'冰箱最底层，有一个用黑色塑料袋包裹的不明物体。', content:'打开黑色塑料袋，里面是一具被分割的男性尸体的部分遗骸，经过冷冻处理。尸体的面部已经模糊，但从衣物和体型判断，是一个年轻男性。冰箱温度被调到了最低，似乎是为了长期保存。冰箱门上贴着一张便签条，是"星期一"的字迹："萧何，你永远不会离开我了。"'},
+        {id:'c9', title:'宁浩的童年照片', location:'地下室铁盒', desc:'几张令人毛骨悚然的旧照片。', content:'照片1：一个中年男人上吊自杀的现场。照片2：同一具尸体，被穿上了孕妇装，肚子被剖开，一个男孩从肚子里钻出来，对着镜头笑。照片背面写着："爸爸，这样我就是你亲生的了吧？——宁浩，7岁"。照片3：宁浩和萧何的合影，宁浩紧紧攥着萧何的手，萧何的表情僵硬而恐惧。'},
+        {id:'c10', title:'生日愿望清单', location:'客厅茶几', desc:'一张写满字的纸，是2020年萧何生日时写的。', content:'纸上是6个人格的生日愿望（星期一没有写）：星期二——希望能有一个正常的家庭；星期三——希望办一场个人画展；星期四——希望能保护好大家；星期五——希望吃遍全世界的美食；星期六——希望谈一场不分手的恋爱；星期日——希望能安静地离开。纸的最下面，是"星期一"的字迹："你们的愿望，我都会帮你们实现。你们永远都是我最好的朋友。——宁浩"'}
+      ]
+    },
+    {
+      id:3, title:'第三幕：日记',
+      intro:'深夜了。你们各自回到房间，但没有人能睡着。7本日记摊开在桌上，每个人都有话想说，但有些话，不适合在便签条上公开说。有些秘密，只能两个人分享。',
+      duration:40,
+      hiddenClues:[
+        {id:'h1', title:'星期一的记忆空白', target:'mon', content:'你翻遍了所有的便签条和日记，发现一个可怕的事实：关于"星期一"的记录，最早只能追溯到2010年8月——也就是爆炸案之后。2010年8月之前，没有任何星期一写的便签条或日记。你开始恐慌：2010年7月的爆炸中，死的那个8岁男孩，真的是别人吗？还是说……死的就是星期一？而你，又是谁？你想起了便签条上宁浩的字迹，想起了冰箱里的尸体，想起了星期日说的"你不是萧何"。你终于意识到：你不是星期一，你是宁浩。真正的星期一在2010年就死了，是你取代了他的位置，照顾了其他6个人格10年。'},
+        {id:'h2', title:'星期二的模仿者', target:'tue', content:'你仔细对比了近3个月的便签条字迹，发现了一个惊人的事实：星期三、星期五、星期六的便签条，都是同一个人模仿的——那个人的笔法和"星期一"完全一致。你还发现，这3个人格最近3个月的"出现时间"越来越短，有时候整天都不出现。你终于明白了：违禁药导致他们的人格正在消失，而"星期一"在替他们生活、替他们写便签、替他们写日记。现在还在正常出现的，只有你、星期四和星期日。下一个消失的，会是谁？'},
+        {id:'h3', title:'星期三的地下室记忆', target:'wed', content:'你在画室里找到了那幅"孕妇装尸体"的画，你终于完整地想起了7岁时的事。宁浩把你关在地下室，他给你看了他父亲的尸体——那具穿着孕妇装、肚子被剖开的尸体。宁浩说："我爸爸不要我了，我就自己钻进他肚子里，这样我就是他亲生的了。"然后他看着你说："萧何，你愿意做我的朋友吗？只要你答应，我就不杀你。"你答应了。在地下室的3年里，他是你唯一的陪伴。你对他的感情，比任何人都复杂。'},
+        {id:'h4', title:'星期四的杀人记忆', target:'thu', content:'你终于完整地想起了3个月前的那天。吴安利闯进了家里，他说他是吴安顺的哥哥，他受宁海川指使，要找宁浩的下落。他把你绑起来，给你注射了一针药，然后开始审问你。你在愤怒中挣脱了绳索，用麻绳勒死了他。但你也因为药物作用失去了意识。等你醒来时，"星期一"已经把现场清理成了密室，他对你说："忘了吧，我来处理。"你现在才明白：星期一为什么要帮你？因为他就是宁浩，吴安利要找的人就是他。你杀吴安利，其实是在保护他。'},
+        {id:'h5', title:'星期五的消失恐惧', target:'fri', content:'你在星期二的隐藏文件里看到了那份医疗报告：违禁药会导致人格永久消失。你算了一下时间：星期三是第一个消失的（2个月前），然后是星期五（1个月前）——等等，星期五？那不就是你吗？你突然发现，你对上个月的记忆几乎是空白的。你以为是自己睡过头了，但其实……你已经"消失"过一次了。现在的你，是"星期一"替你写了日记、替你生活了一个月后，你才短暂地醒过来。你知道，你很快就会再次消失，而且再也不会醒来。'},
+        {id:'h6', title:'星期六的真相', target:'sat', content:'你终于认出了合影里的男人——他就是宁浩。你还在宁浩的手机里看到了聊天记录，完整地还原了真相：2010年爆炸后，宁浩假死，取代了死去的星期一。2020年萧何生日，他看到了你们6个人的愿望，于是找到昏迷醒来的吴安顺，帮你们一一实现了愿望（星期二的"家庭"是宁浩伪造的家书；星期三的画展是宁浩偷偷安排的；星期四的"保护"是宁浩帮他处理了吴安利；星期五的美食是宁浩每天做的；星期六的恋爱是宁浩假装的）。然后他逼吴安顺去自首，承担所有罪名。他做这一切，只是因为他说："你们是我最好的朋友。"'},
+        {id:'h7', title:'星期日的决定', target:'sun', content:'你知道全部真相，也知道自己的选择。违禁药正在侵蚀你们的人格，星期三、星期五已经消失了，下一个就是你。你不想像他们一样，被宁浩代替、被他写假日记、像傀儡一样"活着"。你已经在日记里写好了遗书，你选择用割腕的方式，主动结束这一切。你知道，你的死会让宁浩崩溃——他无法接受"萧何"的离开。但你也知道，只有这样，才能让真相大白，才能让宁浩面对现实：萧何已经死了，他永远不可能真正"和萧何在一起"。你在便签条上留下了最后一句话："宁浩，放手吧。"'}
+      ],
+      pmPairs:[
+        ['mon','sun','星期日想告诉星期一真相，但又怕他崩溃'],
+        ['wed','fri','他们都记得7岁时的地下室，可以互相确认记忆'],
+        ['tue','thu','违禁药和杀人事件，可能有关联'],
+        ['sat','mon','酒吧合影的疑问，星期一到底是谁'],
+        ['thu','sun','星期四想知道星期日帮他处理尸体的真正原因'],
+        ['fri','tue','人格消失的恐惧，星期五需要星期二的帮助'],
+        ['wed','mon','星期三想确认，星期一是不是宁浩']
+      ]
+    },
+    {
+      id:4, title:'第四幕：我是谁',
+      intro:'天快亮了。你们再次聚集在客厅，7本日记摊开在桌上，便签条贴满了冰箱门。所有的线索都指向了一个可怕的真相——关于"星期一"，关于宁浩，关于你们每个人。是时候，说出一切了。',
+      duration:40,
+      finalQuestion:'现在的"星期一"，到底是萧何还是宁浩？7岁时的绑架案和2010年的爆炸，真相是什么？3个月前吴安利的死，谁应该负责？你们7个人格，到底该何去何从？',
+      voteQuestion:'你认为，谁应该为这一切悲剧负最大责任？'
+    }
+  ],
+  endings:{
+    truth:{
+      title:'真相结局：放手',
+      text:'当所有真相被揭开，客厅里一片死寂。\n\n星期一——或者说，宁浩——终于卸下了伪装。他看着眼前的人，有他照顾了10年的"家人"，有他最想成为的"朋友"。\n\n"我以为我取代了星期一，就能永远和萧何在一起。"他的声音在发抖，"我帮你们实现愿望，替消失的人格写日记，我以为这样就能留住你们。"\n\n星期二拿出了那份医疗报告，星期三拿出了那幅画，星期四承认了杀人，星期五哭着说自己快要消失了，星期六拿出了聊天记录，星期日拿出了遗书。\n\n"宁浩，"星期日说，"萧何已经死了。2010年就死了。你照顾的我们，只是萧何留下的碎片。你不能永远活在梦里。"\n\n宁浩崩溃大哭。他终于承认，他做的一切，只是因为他太孤独了——他从小就没有朋友，他以为只要把萧何"留住"，就不会再孤单。\n\n在其他人格的劝说下，宁浩终于选择了放手。他拨打了110，自首了所有罪行。\n\n救护车来的时候，星期日已经因为割腕失血过多，永远地闭上了眼睛。他的最后一句话是："宁浩，下辈子，做个普通人吧。"\n\n冰箱里的萧何遗骸，被好好安葬了。\n\n宁浩在监狱里，开始写一本新的日记。日记的第一页写着：\n\n"我叫宁浩。我终于，做回了我自己。"\n\n——精分日记，到此为止。'
+    },
+    curse:{
+      title:'诅咒结局：永远在一起',
+      text:'你们互相指责，互相猜忌，没有人愿意接受真相。\n\n星期一——宁浩——突然笑了起来。那笑声，和7岁时地下室里的笑声一模一样。\n\n"你们以为，我是来求你们接受的？"他的眼神变了，不再温和，而是冰冷和偏执，"我等了10年，不是为了被你们审判。我是为了——永远和萧何在一起。"\n\n他拿出了那瓶违禁药，开始疯狂地注射。星期二发现自己动不了了，星期三发现自己的画在消失，星期四发现自己的愤怒在被抽走，星期五发现自己的味觉在退化，星期六发现自己的记忆在模糊……\n\n"这具身体，本来就是我的。"宁浩的声音在每个人的脑海里响起，"萧何7岁时就死了，是我，在地下室里，创造了你们。你们都是我的孩子。现在，该回家了。"\n\n当一切归于平静，客厅里只剩下一个人。他对着镜子笑了，那是宁浩的笑。\n\n他打开冰箱，看着里面的遗骸，温柔地说："萧何，我们终于，永远在一起了。"\n\n日记的最后一页，只有一种字迹：\n\n"从此以后，只有我和萧何。再也不会有人分开我们。"\n\n——精分日记，永不结束。'
+    },
+    redeem:{
+      title:'救赎结局：新的开始',
+      text:'星期日站了出来，他割腕的手还在流血，但他的眼神很平静。\n\n"我知道我快死了。"他说，"但在死之前，我想做最后一件事。"\n\n他转向宁浩——星期一："宁浩，你7岁时钻进父亲的肚子，是因为你想被爱。2010年你取代星期一，是因为你害怕孤单。你做的一切，都是因为你太想有一个朋友了。"\n\n宁浩愣住了，眼泪流了下来。从来没有人这样理解过他。\n\n"但是，"星期日继续说，"真正的朋友，不是占有，是放手。萧何已经死了，你不能用他的身体活一辈子。你值得拥有属于你自己的人生。"\n\n在星期日的劝说下，宁浩终于做出了决定。他拨打了120救了星期日，然后拨打了110自首。\n\n法庭上，宁浩交代了所有罪行。考虑到他的精神状态和成长经历，他被判处无期徒刑，在精神病院接受治疗。\n\n萧何剩余的人格（星期二、星期三、星期四、星期六）在医生的帮助下，开始了融合治疗。他们决定，不再逃避过去，而是带着萧何的记忆，好好活下去。\n\n三年后，宁浩在精神病院里收到了一封信。信是星期二写的：\n\n"宁浩，我们融合成了一个新的人格。他叫「萧浩」——一半是萧何，一半是你。他说，他想等你出来，和你做真正的朋友。\n\n对了，他也喜欢画画，也喜欢吃红烧肉。\n\n等你。"\n\n宁浩看着信，哭了很久，然后笑了。\n\n日记的最后一页，是两种字迹写的同一句话：\n\n"我们都会好好的。"\n\n——精分日记，新的开始。'
+    }
+  },
+  review:{
+    truth:'宁浩的悲剧，始于一个极度缺爱的童年。7岁时，他在父母争吵中得知自己并非父亲亲生，随后目睹父亲上吊自杀。他无法接受这个事实，竟给父亲尸体穿上孕妇装、剖开肚子钻了进去，幻想这样就能成为父亲的亲生儿子。\n\n后来他被亲生父亲宁海川（M市首富）接走，但宁浩从不承认这个父亲，因为他觉得"只有自己选择的家人，才是真正的家人"。\n\n宁浩患有严重的交友障碍，2009年遇到智商只有十岁的吴安顺后，两人策划了多起绑架杀人案——那些被绑架的孩子都因为"不愿意和宁浩做朋友"而被杀害。\n\n2010年，宁浩遇到了精神分裂的萧何。萧何因为答应了"做朋友"而没有被杀。宁浩认为自己终于交到了真正的朋友，于是在吴安顺配合下制造爆炸假死。爆炸中，萧何的主人格"星期一"身亡，宁浩则取代了他的位置，以"星期一"的身份照顾其他6个人格长达10年。\n\n2020年萧何生日，6个人格许下不同愿望，宁浩找到昏迷醒来的吴安顺帮他们一一实现，随后逼吴安顺自首，承担所有罪名。\n\n宁海川因未找到宁浩尸体，怀疑儿子还活着，收买了吴安顺的哥哥吴安利。吴安利审问了萧何的7个人格，宁浩为保护真相（借星期四的手）勒死了吴安利，却被注射了治疗精神分裂的违禁品陷入昏迷。醒来后宁浩将现场制造成密室，帮萧何洗脱嫌疑。\n\n但违禁品导致萧何的人格逐渐消失，每消失一个，宁浩就多扮演一个、替他们写日记，最后只剩下患抑郁症的星期日。星期日得知真相后割腕自杀，宁浩无法接受，偷走萧何的尸体放进冰箱，幻想萧何永远陪在他身边。',
+    characters:{
+      mon:'星期一（宁浩）：表面上是温和的主人格，实际上是宁浩的意识。2010年爆炸后取代了死去的真正星期一，照顾其他6个人格10年。他是悲剧的核心，既是加害者（绑架、杀人、取代人格），也是最孤独的受害者（一生缺爱，只想有一个朋友）。',
+      tue:'星期二：理性的管理者，发现了异常转账和人格模仿的痕迹。他代表了萧何的"理性"一面，是推动真相揭露的关键。',
+      wed:'星期三：敏感的艺术家，用画笔记录了被压抑的童年创伤。他的画是连接过去和现在的桥梁，他代表了萧何的"感性"一面。',
+      thu:'星期四：暴躁的保护者，3个月前勒死了吴安利（被宁浩利用）。他是暴力和保护的矛盾体，代表了萧何的"愤怒"一面。',
+      fri:'星期五：胆小的吃货，味觉最灵敏，第一个发现自己被"代替"。他代表了萧何的"恐惧"和"脆弱"一面，也是人格消失的受害者。',
+      sat:'星期六：享乐的社交者，发现了宁浩和"星期一"的联系。他代表了萧何的"逃避"和"渴望连接"一面。',
+      sun:'星期日：抑郁的守秘者，知道全部真相，最终选择割腕自杀。他是最"老"的人格，承担了所有秘密，代表了萧何的"智慧"和"绝望"一面。他的死，是整个悲剧的高潮。'
+    },
+    timeline:'2003年：宁浩7岁，目睹父亲上吊自杀，给尸体穿孕妇装剖腹钻进去。\n2003-2009年：宁浩被亲生父亲宁海川接走，但不承认这个父亲，逐渐形成交友障碍。\n2009年：宁浩遇到吴安顺，两人开始策划绑架杀人案。\n2010年：宁浩绑架萧何，萧何产生6个人格（星期二到星期日）。同年7月，宁浩制造爆炸假死，真正的星期一身亡，宁浩取代星期一。\n2010-2020年：宁浩以"星期一"身份照顾其他6个人格，长达10年。\n2020年：萧何生日，6人许愿，宁浩找吴安顺帮他们实现愿望，随后逼吴安顺自首。\n2023年（3个月前）：吴安利受宁海川指使审问萧何，宁浩（借星期四之手）勒死吴安利，被注射违禁药，人格开始消失。\n2023年（现在）：星期三、星期五已消失，宁浩替他们写日记，星期日准备自杀，真相大白。'
+  }
+};
+
+// ==================== 微信浏览器检测 ====================
+function isWechat(){
+  return /MicroMessenger/i.test(navigator.userAgent);
+}
+if(isWechat()){
+  document.addEventListener('DOMContentLoaded',()=>{
+    const overlay=document.createElement('div');
+    overlay.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
+    overlay.innerHTML='<div style="color:#e74c3c;font-size:24px;margin-bottom:20px;">⚠️ 不支持微信内置浏览器</div><div style="color:#ccc;font-size:16px;line-height:1.8;text-align:center;max-width:400px;">本游戏使用WebRTC点对点联机技术，微信内置浏览器不支持该功能。<br><br>请点击右上角「···」→「在浏览器中打开」，使用系统自带浏览器（如Safari、Chrome）访问。</div>';
+    document.body.appendChild(overlay);
+  });
+}
+
+// ==================== 游戏状态 ====================
+let gameState = {
+  phase:'home', // home, lobby, cg, game, ending, review
+  isHost:false,
+  peer:null,
+  connections:{},
+  roomId:'',
+  myName:'',
+  myCharId:null,
+  players:[], // {id, name, charId, ready}
+  currentAct:0,
+  actStartTime:0,
+  unlockedClues:[],
+  hiddenCluesShown:[],
+  chatHistory:[],
+  pmHistory:{},
+  currentPM:null,
+  votes:{},
+  gameStartTime:0,
+  cgIndex:0
+};
+
+// ==================== 网络模块 ====================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function notify(msg){
+  const n=document.createElement('div');
+  n.className='notification';
+  n.textContent=msg;
+  document.body.appendChild(n);
+  setTimeout(()=>n.remove(),3000);
+}
+
+function createRoom(){
+  const name=document.getElementById('playerName').value.trim();
+  if(!name){notify('请输入名字');return;}
+  gameState.myName=name;
+  gameState.isHost=true;
+  gameState.peer=new Peer();
+  gameState.peer.on('open',id=>{
+    gameState.roomId=id.substring(0,6);
+    document.getElementById('roomIdDisplay').textContent=gameState.roomId;
+    document.getElementById('lobbyPlayerName').textContent=name;
+    document.getElementById('hostBadge').classList.remove('hidden');
+    gameState.players=[{id:'host',name,charId:null,ready:false}];
+    updateLobby();
+    showScreen('lobby');
+  });
+  gameState.peer.on('connection',conn=>{
+    conn.on('open',()=>{
+      conn.on('data',data=>handleClientData(data,conn));
+      conn.on('close',()=>{
+        delete gameState.connections[conn.peer];
+        gameState.players=gameState.players.filter(p=>p.id!==conn.peer);
+        broadcastState();
+        updateLobby();
+      });
+    });
+  });
+  gameState.peer.on('error',err=>{
+    if(err.type==='peer-unavailable'){
+      notify('房间不存在或已关闭，请确认房间号');
+    }else if(err.type==='network'||err.type==='server-error'){
+      notify('联机服务连接失败，建议使用电脑作为房主，或使用单人体验模式');
+    }else{
+      notify('创建房间失败：'+err.type+'，建议使用电脑作为房主');
+    }
+  });
+}
+
+function showJoin(){
+  document.getElementById('joinArea').classList.toggle('hidden');
+}
+
+function joinRoom(){
+  const name=document.getElementById('playerName').value.trim();
+  const roomId=document.getElementById('roomIdInput').value.trim();
+  if(!name){notify('请输入名字');return;}
+  if(!roomId){notify('请输入房间号');return;}
+  gameState.myName=name;
+  gameState.isHost=false;
+  gameState.peer=new Peer();
+  gameState.peer.on('open',()=>{
+    const conn=gameState.peer.connect(roomId);
+    gameState.connections['host']=conn;
+    conn.on('open',()=>{
+      conn.send({type:'join',name});
+      document.getElementById('lobbyPlayerName').textContent=name;
+      showScreen('lobby');
+    });
+    conn.on('data',data=>handleHostData(data));
+    conn.on('close',()=>{
+      notify('与主机断开连接');
+      backToHome();
+    });
+  });
+  gameState.peer.on('error',err=>{
+    if(err.type==='peer-unavailable'){
+      notify('房间不存在或已关闭。注意：手机-手机直连可能受限，建议房主使用电脑');
+    }else if(err.type==='network'||err.type==='server-error'){
+      notify('联机服务连接失败。手机-手机直连可能受限，建议房主使用电脑，或使用单人体验模式');
+    }else{
+      notify('加入失败：'+err.type+'。手机-手机直连可能受限，建议房主使用电脑');
+    }
+  });
+}
+
+function handleClientData(data,conn){
+  if(!gameState.isHost)return;
+  switch(data.type){
+    case 'join':
+      const newPlayer={id:conn.peer,name:data.name,charId:null,ready:false};
+      gameState.players.push(newPlayer);
+      gameState.connections[conn.peer]=conn;
+      broadcastState();
+      updateLobby();
+      break;
+    case 'ready':
+      const p=gameState.players.find(x=>x.id===conn.peer);
+      if(p){p.ready=data.ready;broadcastState();updateLobby();}
+      break;
+    case 'chat':
+      addChat(data.name,data.message,false);
+      broadcast({type:'chat',name:data.name,message:data.message});
+      break;
+    case 'pm':
+      if(gameState.connections[data.to]){
+        gameState.connections[data.to].send({type:'pm',from:data.from,fromName:data.fromName,message:data.message});
+      }
+      break;
+    case 'vote':
+      gameState.votes[data.voter]=data.target;
+      broadcast({type:'voteUpdate',votes:gameState.votes});
+      checkVoteComplete();
+      break;
+    case 'clueUnlock':
+      if(!gameState.unlockedClues.includes(data.clueId)){
+        gameState.unlockedClues.push(data.clueId);
+        broadcastState();
+      }
+      break;
+  }
+}
+
+function handleHostData(data){
+  switch(data.type){
+    case 'state':
+      gameState.players=data.players;
+      gameState.currentAct=data.currentAct;
+      gameState.unlockedClues=data.unlockedClues||[];
+      gameState.myCharId=data.myCharId;
+      gameState.votes=data.votes||{};
+      if(data.phase!==gameState.phase){
+        gameState.phase=data.phase;
+        if(data.phase==='cg')startCG();
+        if(data.phase==='game')startGameUI();
+        if(data.phase==='ending')showEnding(data.ending);
+      }
+      updateLobby();
+      if(gameState.phase==='game')renderGame();
+      break;
+    case 'chat':
+      addChat(data.name,data.message,false);
+      break;
+    case 'pm':
+      if(!gameState.pmHistory[data.from])gameState.pmHistory[data.from]=[];
+      gameState.pmHistory[data.from].push({from:data.fromName,message:data.message});
+      if(gameState.currentPM===data.from)renderPM();
+      else notify('收到来自 '+data.fromName+' 的私聊');
+      break;
+    case 'voteUpdate':
+      gameState.votes=data.votes;
+      if(gameState.currentAct===3)renderVote();
+      break;
+    case 'system':
+      addChat('系统',data.message,true);
+      break;
+  }
+}
+
+function broadcast(msg){
+  Object.values(gameState.connections).forEach(conn=>{
+    try{conn.send(msg);}catch(e){}
+  });
+}
+
+function broadcastState(){
+  const state={
+    type:'state',
+    phase:gameState.phase,
+    players:gameState.players,
+    currentAct:gameState.currentAct,
+    unlockedClues:gameState.unlockedClues,
+    votes:gameState.votes
+  };
+  // 给每个玩家发送他们自己的charId
+  Object.entries(gameState.connections).forEach(([id,conn])=>{
+    const p=gameState.players.find(x=>x.id===id);
+    conn.send({...state,myCharId:p?p.charId:null});
+  });
+  // host自己的状态
+  const hostP=gameState.players.find(x=>x.id==='host');
+  gameState.myCharId=hostP?hostP.charId:null;
+}
+
+function toggleReady(){
+  if(gameState.isHost){
+    const p=gameState.players.find(x=>x.id==='host');
+    p.ready=!p.ready;
+    broadcastState();
+    updateLobby();
+  }else{
+    const conn=gameState.connections['host'];
+    if(conn)conn.send({type:'ready',ready:true});
+  }
+}
+
+function updateLobby(){
+  const list=document.getElementById('playerList');
+  list.innerHTML=gameState.players.map(p=>`
+    <div class="player-card ${p.ready?'ready':''}">
+      <div class="avatar">${p.name.charAt(0)}</div>
+      <div class="name">${p.name}</div>
+      <div class="status">${p.ready?'已准备':'等待中'}</div>
+    </div>
+  `).join('');
+  if(gameState.isHost){
+    const allReady=gameState.players.length>=3&&gameState.players.every(p=>p.ready);
+    document.getElementById('startBtn').classList.toggle('hidden',!allReady);
+    document.getElementById('readyBtn').textContent=gameState.players.find(p=>p.id==='host')?.ready?'取消准备':'准备';
+  }
+}
+
+// ==================== 背景音乐（Web Audio生成） ====================
+let audioCtx=null;
+let bgmPlaying=false;
+let bgmNodes={};
+let bgmInterval=null;
+
+function initAudio(){
+  if(!audioCtx){
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+}
+
+function startBGM(){
+  initAudio();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  if(bgmPlaying)return;
+  bgmPlaying=true;
+  document.getElementById('musicToggle').classList.add('playing');
+  document.getElementById('musicToggle').textContent='♪';
+
+  // 主增益
+  const masterGain=audioCtx.createGain();
+  masterGain.gain.value=0.15;
+  masterGain.connect(audioCtx.destination);
+  bgmNodes.master=masterGain;
+
+  // 低频drone（中式五声音阶低音）
+  const drone1=audioCtx.createOscillator();
+  drone1.type='sine';
+  drone1.frequency.value=55; // A1
+  const droneGain1=audioCtx.createGain();
+  droneGain1.gain.value=0.3;
+  drone1.connect(droneGain1).connect(masterGain);
+  drone1.start();
+  bgmNodes.drone1=drone1;
+
+  const drone2=audioCtx.createOscillator();
+  drone2.type='sine';
+  drone2.frequency.value=82.5; // E2 纯五度
+  const droneGain2=audioCtx.createGain();
+  droneGain2.gain.value=0.2;
+  drone2.connect(droneGain2).connect(masterGain);
+  drone2.start();
+  bgmNodes.drone2=drone2;
+
+  // 缓慢调制drone
+  const lfo=audioCtx.createOscillator();
+  lfo.frequency.value=0.1;
+  const lfoGain=audioCtx.createGain();
+  lfoGain.gain.value=5;
+  lfo.connect(lfoGain).connect(drone1.frequency);
+  lfo.start();
+  bgmNodes.lfo=lfo;
+
+  // 环境风声（滤波白噪音）
+  const bufferSize=2*audioCtx.sampleRate;
+  const noiseBuffer=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate);
+  const output=noiseBuffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++)output[i]=Math.random()*2-1;
+  const noise=audioCtx.createBufferSource();
+  noise.buffer=noiseBuffer;
+  noise.loop=true;
+  const noiseFilter=audioCtx.createBiquadFilter();
+  noiseFilter.type='lowpass';
+  noiseFilter.frequency.value=400;
+  const noiseGain=audioCtx.createGain();
+  noiseGain.gain.value=0.08;
+  noise.connect(noiseFilter).connect(noiseGain).connect(masterGain);
+  noise.start();
+  bgmNodes.noise=noise;
+
+  // 偶发诡异音符（五声音阶：宫商角徵羽）
+  const pentatonic=[220,246.94,293.66,329.63,392]; // A3 B3 D4 E4 G4
+  const playNote=()=>{
+    if(!bgmPlaying)return;
+    const freq=pentatonic[Math.floor(Math.random()*pentatonic.length)];
+    const osc=audioCtx.createOscillator();
+    osc.type='triangle';
+    osc.frequency.value=freq;
+    const gain=audioCtx.createGain();
+    gain.gain.setValueAtTime(0,audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.12,audioCtx.currentTime+0.5);
+    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+3);
+    osc.connect(gain).connect(masterGain);
+    osc.start();
+    osc.stop(audioCtx.currentTime+3);
+    // 偶尔加一个不和谐音
+    if(Math.random()<0.3){
+      setTimeout(()=>{
+        if(!bgmPlaying)return;
+        const osc2=audioCtx.createOscillator();
+        osc2.type='sine';
+        osc2.frequency.value=freq*1.414; // 三全音，不和谐
+        const gain2=audioCtx.createGain();
+        gain2.gain.setValueAtTime(0,audioCtx.currentTime);
+        gain2.gain.linearRampToValueAtTime(0.06,audioCtx.currentTime+0.3);
+        gain2.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+2);
+        osc2.connect(gain2).connect(masterGain);
+        osc2.start();
+        osc2.stop(audioCtx.currentTime+2);
+      },800);
+    }
+  };
+  // 每8-15秒触发一个音符
+  const scheduleNote=()=>{
+    if(!bgmPlaying)return;
+    playNote();
+    bgmInterval=setTimeout(scheduleNote,8000+Math.random()*7000);
+  };
+  setTimeout(scheduleNote,3000);
+}
+
+function stopBGM(){
+  bgmPlaying=false;
+  document.getElementById('musicToggle').classList.remove('playing');
+  document.getElementById('musicToggle').textContent='♪̸';
+  if(bgmInterval)clearTimeout(bgmInterval);
+  Object.values(bgmNodes).forEach(node=>{
+    try{node.stop();}catch(e){}
+    try{node.disconnect();}catch(e){}
+  });
+  bgmNodes={};
+}
+
+function toggleBGM(){
+  if(bgmPlaying)stopBGM();
+  else startBGM();
+}
+
+// 根据幕次调整音乐氛围
+function updateBGMMood(actIndex){
+  if(!bgmPlaying||!bgmNodes.drone1)return;
+  const moods=[
+    {drone1:55,drone2:82.5,noise:0.08,master:0.15},   // 第一幕：平静
+    {drone1:49,drone2:73.42,noise:0.1,master:0.18},   // 第二幕：紧张
+    {drone1:43.65,drone2:65.41,noise:0.12,master:0.2}, // 第三幕：诡异
+    {drone1:38.89,drone2:58.27,noise:0.15,master:0.22}  // 第四幕：高潮
+  ];
+  const mood=moods[actIndex]||moods[0];
+  bgmNodes.drone1.frequency.setTargetAtTime(mood.drone1,audioCtx.currentTime,1);
+  bgmNodes.drone2.frequency.setTargetAtTime(mood.drone2,audioCtx.currentTime,1);
+  if(bgmNodes.noise){
+    // noise gain是通过noiseGain连接的，需要找到它
+  }
+  if(bgmNodes.master){
+    bgmNodes.master.gain.setTargetAtTime(mood.master,audioCtx.currentTime,1);
+  }
+}
+
+// ==================== 单人体验模式 ====================
+let soloMode=false;
+let soloViewCharId=null;
+
+function startSoloMode(){
+  const name=document.getElementById('playerName').value.trim()||'体验者';
+  gameState.myName=name;
+  gameState.isHost=true;
+  gameState.peer=null;
+  gameState.connections={};
+  soloMode=true;
+  // 创建6个玩家（1个真人+5个AI）
+  const aiNames=['AI·星期二','AI·星期三','AI·星期四','AI·星期五','AI·星期六','AI·星期日'];
+  gameState.players=[{id:'solo',name,charId:null,ready:true}];
+  aiNames.forEach((n,i)=>{
+    gameState.players.push({id:'ai'+i,name:n,charId:null,ready:true});
+  });
+  // 自动分配角色
+  const charIds=SCRIPT.characters.map(c=>c.id);
+  shuffle(charIds);
+  gameState.players.forEach((p,i)=>{p.charId=charIds[i%charIds.length];});
+  gameState.myCharId=gameState.players[0].charId;
+  soloViewCharId=gameState.myCharId;
+  // 显示角色切换器
+  document.getElementById('soloBadge').classList.remove('hidden');
+  const sw=document.getElementById('soloCharSwitch');
+  sw.classList.remove('hidden');
+  sw.innerHTML=SCRIPT.characters.map(c=>
+    `<button class="solo-char-btn ${c.id===soloViewCharId?'active':''}" onclick="switchSoloChar('${c.id}')">${c.name}</button>`
+  ).join('');
+  gameState.phase='cg';
+  gameState.gameStartTime=Date.now();
+  startCG();
+}
+
+function switchSoloChar(charId){
+  soloViewCharId=charId;
+  document.querySelectorAll('.solo-char-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent===SCRIPT.characters.find(c=>c.id===charId).name);
+  });
+  document.getElementById('myCharName').textContent=SCRIPT.characters.find(c=>c.id===charId).name;
+  renderGame();
+}
+
+// ==================== 游戏流程 ====================
+function startGame(){
+  if(!gameState.isHost)return;
+  // 自动分配角色
+  const charIds=SCRIPT.characters.map(c=>c.id);
+  shuffle(charIds);
+  gameState.players.forEach((p,i)=>{p.charId=charIds[i%charIds.length];p.ready=false;});
+  gameState.phase='cg';
+  gameState.gameStartTime=Date.now();
+  broadcastState();
+  startCG();
+}
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+function startCG(){
+  showScreen('cg');
+  gameState.cgIndex=0;
+  showCGLine();
+}
+
+function showCGLine(){
+  const text=document.getElementById('cgText');
+  if(gameState.cgIndex>=SCRIPT.cgLines.length){
+    if(gameState.isHost){
+      gameState.phase='game';
+      gameState.currentAct=0;
+      gameState.actStartTime=Date.now();
+      broadcastState();
+      startGameUI();
+    }
+    return;
+  }
+  text.textContent=SCRIPT.cgLines[gameState.cgIndex];
+  text.classList.add('show');
+  setTimeout(()=>{
+    text.classList.remove('show');
+    setTimeout(()=>{
+      gameState.cgIndex++;
+      showCGLine();
+    },500);
+  },2500);
+}
+
+function skipCG(){
+  if(gameState.isHost){
+    gameState.cgIndex=SCRIPT.cgLines.length;
+    showCGLine();
+  }
+}
+
+function startGameUI(){
+  showScreen('game');
+  const viewCharId=soloMode?soloViewCharId:gameState.myCharId;
+  const char=SCRIPT.characters.find(c=>c.id===viewCharId);
+  document.getElementById('myCharName').textContent=char?char.name:'未分配';
+  renderGame();
+  startTimer();
+  // 自动开启背景音乐
+  setTimeout(()=>{if(!bgmPlaying)startBGM();},500);
+  // DM开场发言（仅主持人）
+  if(gameState.isHost){
+    setTimeout(()=>{
+      dmActIntro(0);
+      dmStartGuide(0);
+    },800);
+  }
+}
+
+function startTimer(){
+  setInterval(()=>{
+    if(gameState.phase!=='game')return;
+    const elapsed=Math.floor((Date.now()-gameState.gameStartTime)/60000);
+    document.getElementById('gameTimer').textContent=`${elapsed}分钟`;
+  },30000);
+}
+
+function renderGame(){
+  const act=SCRIPT.acts[gameState.currentAct];
+  if(!act)return;
+  document.getElementById('actTitle').textContent=act.title;
+  renderSidebar();
+  renderContent();
+}
+
+function renderSidebar(){
+  const act=SCRIPT.acts[gameState.currentAct];
+  const sidebar=document.getElementById('sidebar');
+  let tabs='';
+  tabs+=`<div class="sidebar-tab active" onclick="switchTab('script')">📜 我的剧本</div>`;
+  tabs+=`<div class="sidebar-tab" onclick="switchTab('diary')">📔 我的日记</div>`;
+  tabs+=`<div class="sidebar-tab" onclick="switchTab('sticky')">📝 便签条</div>`;
+  if(gameState.currentAct>=1){
+    const clueCount=SCRIPT.acts[1].clues.length;
+    const unlocked=gameState.unlockedClues.length;
+    tabs+=`<div class="sidebar-tab" onclick="switchTab('clues')">🔍 公共线索 <span class="badge">${unlocked}/${clueCount}</span></div>`;
+  }
+  if(gameState.currentAct>=2){
+    tabs+=`<div class="sidebar-tab" onclick="switchTab('pm')">💬 私聊 <span class="badge">${Object.keys(gameState.pmHistory).length}</span></div>`;
+    tabs+=`<div class="sidebar-tab" onclick="switchTab('hidden')">🔮 隐藏线索</div>`;
+  }
+  if(gameState.currentAct>=3){
+    tabs+=`<div class="sidebar-tab" onclick="switchTab('vote')">🗳️ 最终投票</div>`;
+  }
+  if(gameState.isHost){
+    tabs+=`<div class="sidebar-tab" onclick="nextAct()">⏭️ 推进剧情</div>`;
+  }
+  sidebar.innerHTML=tabs;
+}
+
+let currentTab='script';
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.sidebar-tab').forEach((t,i)=>t.classList.toggle('active',i===['script','diary','sticky','clues','pm','hidden','vote'].indexOf(tab)));
+  renderContent();
+}
+
+function renderContent(){
+  const area=document.getElementById('contentArea');
+  const act=SCRIPT.acts[gameState.currentAct];
+  const viewCharId=soloMode?soloViewCharId:gameState.myCharId;
+  const char=SCRIPT.characters.find(c=>c.id===viewCharId);
+  switch(currentTab){
+    case 'script':
+      area.innerHTML=renderScript(char,act);
+      break;
+    case 'clues':
+      area.innerHTML=renderClues();
+      break;
+    case 'pm':
+      area.innerHTML=renderPMList();
+      break;
+    case 'hidden':
+      area.innerHTML=renderHiddenClues(char);
+      break;
+    case 'vote':
+      area.innerHTML=renderVote();
+      break;
+    case 'diary':
+      area.innerHTML=renderDiary(char,act);
+      break;
+    case 'sticky':
+      area.innerHTML=renderStickyNotes();
+      break;
+  }
+}
+
+function renderStickyNotes(){
+  const notes=[
+    {char:'星期一',color:'#f5e6d3',text:'今天天气不错，我去书店上班了。冰箱里有牛奶，记得喝。——星期一'},
+    {char:'星期二',color:'#d3e6f5',text:'本月账单已整理。注意：有一笔异常转账，待查。——星期二'},
+    {char:'星期三',color:'#e6d3f5',text:'今天画了一幅新画，画的是一个地下室。不知道为什么，画完哭了。——星期三'},
+    {char:'星期四',color:'#f5d3d3',text:'最近总做同一个梦。梦里我在勒一个人。别担心，只是梦。——星期四'},
+    {char:'星期五',color:'#d3f5d3',text:'冰箱里的食物又少了！谁偷吃了我的薯片？！——星期五'},
+    {char:'星期六',color:'#f5f0d3',text:'周末去酒吧玩了，遇到一个很有趣的人。他说认识我。——星期六'},
+    {char:'星期日',color:'#d3d3d3',text:'他快醒了。——星期日'},
+    {char:'???',color:'#2a2a2a',text:'你们以为，只有你们7个吗？\n我等了10年，终于可以永远在一起了。——宁浩'}
+  ];
+  let html='<h3 style="color:#a08060;margin-bottom:15px">📝 便签条（7个人格的沟通方式）</h3>';
+  html+='<p style="color:#888;margin-bottom:20px;font-size:13px;">这是贴在冰箱门上的便签条，是7个人格之间唯一的沟通方式。最后一张的字迹，不属于任何人。</p>';
+  html+='<div style="display:flex;flex-wrap:wrap;gap:15px;">';
+  notes.forEach(n=>{
+    html+=`<div style="background:${n.color};color:#333;padding:15px;border-radius:4px;width:200px;min-height:120px;box-shadow:2px 2px 8px rgba(0,0,0,0.3);transform:rotate(${(Math.random()*4-2).toFixed(1)}deg);font-size:13px;line-height:1.6;"><strong style="display:block;margin-bottom:8px;color:#555;">${n.char}</strong>${n.text.replace(/\n/g,'<br>')}</div>`;
+  });
+  html+='</div>';
+  return html;
+}
+
+function renderDiary(char,act){
+  if(!char)return '<div style="text-align:center;color:#666;padding:40px">等待分配角色...</div>';
+  let html='<div class="script-content">';
+  html+=`<h3>📔 ${char.name}的私人日记</h3>`;
+  html+='<p style="color:#888;margin-bottom:20px;font-size:13px;">这是你的私人日记，其他人格看不到。约定：绝对不能偷看其他人的日记。</p>';
+  html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;margin-bottom:20px;border-radius:0 4px 4px 0;">';
+  html+='<h4 style="color:#a08060;margin-bottom:10px">📖 日记封面</h4>';
+  html+=`<p style="color:#ccc;line-height:1.8;"><strong>姓名：</strong>${char.name}</p>`;
+  html+=`<p style="color:#ccc;line-height:1.8;"><strong>身份：</strong>${char.desc}</p>`;
+  html+=`<p style="color:#ccc;line-height:1.8;"><strong>出现时间：</strong>每周${char.name.replace('星期','')}</p>`;
+  html+='</div>';
+  html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;margin-bottom:20px;border-radius:0 4px 4px 0;">';
+  html+='<h4 style="color:#a08060;margin-bottom:10px">🔒 日记秘密（仅你可见）</h4>';
+  html+=`<p style="color:#ccc;line-height:1.8;">${char.secret}</p>`;
+  html+='</div>';
+  html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;margin-bottom:20px;border-radius:0 4px 4px 0;">';
+  html+=`<h4 style="color:#a08060;margin-bottom:10px">📝 第${act.id}幕日记</h4>`;
+  html+=`<p style="color:#ccc;line-height:1.8;">${char.script['act'+act.id]}</p>`;
+  html+='</div>';
+  html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;border-radius:0 4px 4px 0;">';
+  html+='<h4 style="color:#a08060;margin-bottom:10px">📌 日记约定</h4>';
+  html+='<p style="color:#888;line-height:1.8;font-size:13px;">我们7个人格，共用着同一具身体。我们之间从未打过照面，便签条上的文字是我们沟通的唯一途径。除此之外，每个人都有一本日记，记录着自己的小秘密。我们彼此约定，绝对不能偷看其他人的日记。</p>';
+  html+='</div>';
+  html+='</div>';
+  return html;
+}
+
+function renderScript(char,act){
+  if(!char)return '<div style="text-align:center;color:#666;padding:40px">等待分配角色...</div>';
+  let html=`<div class="script-content">
+    <h3>${char.name}（${char.gender}，${char.age}岁）</h3>
+    <p style="color:#888;margin-bottom:15px">${char.desc}</p>
+    <p style="margin-bottom:15px"><strong style="color:#a08060">公开信息：</strong>${char.publicInfo}</p>
+    <div class="secret">
+      <div class="secret-label">⚠️ 你的秘密（请勿让他人看到）</div>
+      ${char.secret}
+    </div>`;
+  if(act.id===1){
+    html+=`<h4 style="color:#a08060;margin:20px 0 10px">${act.title}</h4><p>${act.intro}</p>`;
+    html+=`<p style="margin-top:15px"><strong style="color:#d4a060">你的剧本：</strong>${char.script.act1}</p>`;
+    html+=`<h4 style="color:#a08060;margin:20px 0 10px">破冰任务</h4><ol style="padding-left:20px;line-height:2">`;
+    act.icebreakers.forEach(q=>html+=`<li>${q}</li>`);
+    html+=`</ol>`;
+  }else if(act.id===2){
+    html+=`<h4 style="color:#a08060;margin:20px 0 10px">${act.title}</h4><p>${act.intro}</p>`;
+    html+=`<p style="margin-top:15px"><strong style="color:#d4a060">你的剧本：</strong>${char.script.act2}</p>`;
+  }else if(act.id===3){
+    html+=`<h4 style="color:#a08060;margin:20px 0 10px">${act.title}</h4><p>${act.intro}</p>`;
+    html+=`<p style="margin-top:15px"><strong style="color:#d4a060">你的剧本：</strong>${char.script.act3}</p>`;
+    html+=`<p style="margin-top:15px;color:#8b0000">💡 提示：本幕可以私聊，有些秘密只能私下说。</p>`;
+  }else if(act.id===4){
+    html+=`<h4 style="color:#a08060;margin:20px 0 10px">${act.title}</h4><p>${act.intro}</p>`;
+    html+=`<p style="margin-top:15px"><strong style="color:#d4a060">最终问题：</strong>${act.finalQuestion}</p>`;
+    html+=`<p style="margin-top:15px;color:#8b0000">请在"最终投票"页面投票。</p>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function renderClues(){
+  const clues=SCRIPT.acts[1].clues;
+  let html=`<h3 style="color:#a08060;margin-bottom:15px">公共线索（点击查看详情）</h3><div class="clue-grid">`;
+  clues.forEach(c=>{
+    const unlocked=gameState.unlockedClues.includes(c.id);
+    html+=`<div class="clue-card ${unlocked?'unlocked':'locked'}" onclick="${unlocked?`showClue('${c.id}')`:'unlockClue(\''+c.id+'\')'}">
+      <div class="clue-title">${unlocked?c.title:'???'}</div>
+      <div class="clue-desc">${unlocked?c.desc:'点击搜索此处的线索'}</div>
+      <div style="color:#666;font-size:11px;margin-top:8px">📍 ${c.location}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+function unlockClue(clueId){
+  if(gameState.isHost){
+    if(!gameState.unlockedClues.includes(clueId)){
+      gameState.unlockedClues.push(clueId);
+      broadcastState();
+      renderSidebar();
+      renderContent();
+      const clue=SCRIPT.acts[1].clues.find(c=>c.id===clueId);
+      addChat('系统',`发现了新线索：${clue.title}`,true);
+      broadcast({type:'system',message:`发现了新线索：${clue.title}`});
+      // DM解读线索
+      dmClueHint(clueId);
+    }
+  }else{
+    const conn=gameState.connections['host'];
+    if(conn)conn.send({type:'clueUnlock',clueId});
+  }
+}
+
+function showClue(clueId){
+  const clue=SCRIPT.acts[1].clues.find(c=>c.id===clueId);
+  if(!clue)return;
+  document.getElementById('clueDetailTitle').textContent=clue.title;
+  document.getElementById('clueDetailContent').textContent=clue.content;
+  document.getElementById('clueDetail').classList.add('show');
+}
+
+function closeClueDetail(){
+  document.getElementById('clueDetail').classList.remove('show');
+}
+
+function renderPMList(){
+  let html=`<h3 style="color:#a08060;margin-bottom:15px">私聊列表</h3><div class="pm-list">`;
+  gameState.players.forEach(p=>{
+    if(p.id==='host'&&gameState.isHost)return;
+    if(p.name===gameState.myName)return;
+    const unread=gameState.pmHistory[p.id]?gameState.pmHistory[p.id].length:0;
+    html+=`<div class="pm-user" onclick="openPM('${p.id}','${p.name}')">
+      <span>${p.name}${p.charId?`（${SCRIPT.characters.find(c=>c.id===p.charId)?.name||''}）`:''}</span>
+      <span style="color:#666;font-size:12px">${unread>0?unread+'条消息':'开始私聊'}</span>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+function openPM(userId,userName){
+  gameState.currentPM=userId;
+  document.getElementById('pmTargetName').textContent='与 '+userName+' 私聊';
+  document.getElementById('pmWindow').classList.add('show');
+  if(!gameState.pmHistory[userId])gameState.pmHistory[userId]=[];
+  renderPM();
+}
+
+function closePM(){
+  gameState.currentPM=null;
+  document.getElementById('pmWindow').classList.remove('show');
+}
+
+function renderPM(){
+  const msgs=gameState.pmHistory[gameState.currentPM]||[];
+  const box=document.getElementById('pmMessages');
+  box.innerHTML=msgs.map(m=>`<div class="pm-msg"><span class="sender">${m.from}：</span>${m.message}</div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+function sendPM(){
+  const input=document.getElementById('pmInput');
+  const msg=input.value.trim();
+  if(!msg||!gameState.currentPM)return;
+  if(!gameState.pmHistory[gameState.currentPM])gameState.pmHistory[gameState.currentPM]=[];
+  gameState.pmHistory[gameState.currentPM].push({from:gameState.myName,message:msg});
+  renderPM();
+  input.value='';
+  if(gameState.isHost){
+    const conn=gameState.connections[gameState.currentPM];
+    if(conn)conn.send({type:'pm',from:'host',fromName:gameState.myName,message:msg});
+  }else{
+    const conn=gameState.connections['host'];
+    if(conn)conn.send({type:'pm',to:gameState.currentPM,from:'client',fromName:gameState.myName,message:msg});
+  }
+}
+
+function renderHiddenClues(char){
+  const act=SCRIPT.acts[2];
+  const viewCharId=soloMode?soloViewCharId:(char?char.id:gameState.myCharId);
+  const myClue=act.hiddenClues.find(c=>c.target===viewCharId);
+  let html=`<h3 style="color:#a08060;margin-bottom:15px">隐藏线索（仅你可见）</h3>`;
+  if(myClue){
+    html+=`<div class="script-content"><h4 style="color:#8b0000">${myClue.title}</h4><p>${myClue.content}</p></div>`;
+  }else{
+    html+=`<p style="color:#666">暂无隐藏线索。</p>`;
+  }
+  html+=`<h4 style="color:#a08060;margin:20px 0 10px">建议私聊组合</h4><ul style="padding-left:20px;line-height:2">`;
+  act.pmPairs.forEach(pair=>{
+    const names=pair.slice(0,2).map(id=>SCRIPT.characters.find(c=>c.id===id)?.name).join(' 和 ');
+    html+=`<li>${names}：${pair[2]}</li>`;
+  });
+  html+=`</ul>`;
+  return html;
+}
+
+function renderVote(){
+  const act=SCRIPT.acts[3];
+  let html=`<div class="vote-area"><h3>${act.voteQuestion}</h3><div class="vote-options">`;
+  const suspects=[
+    {id:'ninghao',name:'宁浩（星期一）',role:'绑架杀人，取代人格'},
+    {id:'wuanshun',name:'吴安顺',role:'配合绑架杀人的从犯'},
+    {id:'ninghaichuan',name:'宁海川',role:'收买吴安利，间接推动悲剧'},
+    {id:'wuanli',name:'吴安利',role:'审问萧何，触发冲突'},
+    {id:'family',name:'原生家庭与社会',role:'宁浩童年创伤的根源'},
+    {id:'all',name:'萧何（所有人格）',role:'沉默与逃避'}
+  ];
+  suspects.forEach(s=>{
+    const voted=gameState.votes[gameState.myName]===s.id;
+    html+=`<div class="vote-option ${voted?'selected':''}" onclick="castVote('${s.id}')">
+      <div class="vname">${s.name}</div>
+      <div class="vrole">${s.role}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  const votedCount=Object.keys(gameState.votes).length;
+  html+=`<p style="color:#666">已投票：${votedCount}/${gameState.players.length}</p>`;
+  if(soloMode&&votedCount<gameState.players.length){
+    html+=`<p style="color:#a08060;font-size:13px">💡 单人模式：你投票后，AI玩家将自动完成投票</p>`;
+  }
+  if(gameState.isHost&&votedCount>=gameState.players.length){
+    html+=`<button class="btn btn-primary" onclick="endVote()">公布结果并进入结局</button>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function castVote(target){
+  gameState.votes[gameState.myName]=target;
+  if(gameState.isHost){
+    broadcast({type:'voteUpdate',votes:gameState.votes});
+    // 单人模式：AI自动投票
+    if(soloMode){
+      const aiPlayers=gameState.players.filter(p=>p.id!=='solo');
+      const voteOptions=['ninghao','wuanshun','ninghaichuan','wuanli','family','all'];
+      aiPlayers.forEach((p,i)=>{
+        // AI根据角色倾向投票
+        let aiVote;
+        if(p.charId==='thu')aiVote='ninghao'; // 星期四恨宁浩
+        else if(p.charId==='sun')aiVote='family'; // 星期日理解原生家庭
+        else if(p.charId==='mon')aiVote='all'; // 星期一(宁浩)自责
+        else aiVote=voteOptions[Math.floor(Math.random()*voteOptions.length)];
+        gameState.votes[p.name]=aiVote;
+      });
+      addChat('DM','所有玩家已完成投票，即将公布结果...',true);
+      setTimeout(()=>endVote(),2000);
+    }
+    checkVoteComplete();
+  }else{
+    const conn=gameState.connections['host'];
+    if(conn)conn.send({type:'vote',voter:gameState.myName,target});
+  }
+  renderContent();
+}
+
+function checkVoteComplete(){
+  if(!gameState.isHost)return;
+  if(Object.keys(gameState.votes).length>=gameState.players.length){
+    notify('所有人已投票，主持人可公布结果');
+  }
+}
+
+function endVote(){
+  if(!gameState.isHost)return;
+  // 统计投票
+  const counts={};
+  Object.values(gameState.votes).forEach(v=>counts[v]=(counts[v]||0)+1);
+  const maxVotes=Math.max(...Object.values(counts));
+  const topOption=Object.keys(counts).find(k=>counts[k]===maxVotes);
+  // 三结局触发逻辑
+  // 宁浩最多→诅咒结局（彻底掌控）
+  // 原生家庭/萧何最多→真相结局（放手自首）
+  // 吴安顺/宁海川/吴安利最多→救赎结局（理解与新生）
+  let ending;
+  if(topOption==='ninghao')ending='curse';
+  else if(topOption==='family'||topOption==='all')ending='truth';
+  else ending='redeem';
+  gameState.phase='ending';
+  broadcast({type:'state',phase:'ending',ending});
+  showEnding(ending);
+}
+
+function nextAct(){
+  if(!gameState.isHost)return;
+  if(gameState.currentAct<SCRIPT.acts.length-1){
+    gameState.currentAct++;
+    gameState.actStartTime=Date.now();
+    updateBGMMood(gameState.currentAct);
+    const act=SCRIPT.acts[gameState.currentAct];
+    addChat('DM',`—— ${act.title} ——`,true);
+    broadcast({type:'system',message:`—— ${act.title} ——`});
+    broadcastState();
+    renderGame();
+    // DM分阶段发言
+    dmActIntro(gameState.currentAct);
+    dmStartGuide(gameState.currentAct);
+  }
+}
+
+// ==================== AI DM 主持系统 ====================
+let dmTimers=[];
+
+function dmClearTimers(){
+  dmTimers.forEach(t=>clearTimeout(t));
+  dmTimers=[];
+}
+
+function dmSay(text,delay=0){
+  if(!gameState.isHost)return;
+  const timer=setTimeout(()=>{
+    addChat('DM',text,false);
+    broadcast({type:'chat',name:'DM',message:text});
+  },delay);
+  dmTimers.push(timer);
+}
+
+function dmActIntro(actIndex){
+  dmClearTimers();
+  const act=SCRIPT.acts[actIndex];
+  if(!act)return;
+
+  if(actIndex===0){
+    // 第一幕：便签条
+    dmSay(act.intro,500);
+    dmSay('欢迎来到萧何的意识世界。我是今天的DM，将全程主持这场游戏。',2500);
+    dmSay('首先，请每个人格做自我介绍。说说你是星期几，你的性格，以及你平时的生活。',4500);
+    dmSay('💡 提示：你可以在下方公聊区发言。阅读左侧"我的剧本"了解你的人格背景和秘密。',7000);
+    dmSay('注意——今天的便签条，似乎有些不对劲。最后多了一行不属于任何人的字。',10000);
+  }else if(actIndex===1){
+    // 第二幕：地下室
+    dmSay(act.intro,500);
+    dmSay('现在进入搜证环节。点击左侧的"🔍 公共线索"标签，查看并解锁你发现的线索。',3000);
+    dmSay('💡 提示：每条线索都需要点击解锁。解锁后所有人都能看到内容。仔细阅读，线索之间可能存在关联。',6000);
+    dmSay('便签条、7本日记、旧报纸、地下室……每个地方都藏着不为人知的秘密。',9000);
+  }else if(actIndex===2){
+    // 第三幕：日记
+    dmSay(act.intro,500);
+    dmSay('深夜了。每个人格都有自己的秘密。点击左侧的"🔮 隐藏线索"，查看只有你能看到的信息。',3000);
+    dmSay('有些话，不适合在便签条上公开说。点击"💬 私聊"，和特定的人格单独交流。',6000);
+    dmSay('💡 提示：建议的私聊组合已经列在隐藏线索页面下方。某些真相，只有在私聊中才能揭开。',9000);
+  }else if(actIndex===3){
+    // 第四幕：我是谁
+    dmSay(act.intro,500);
+    dmSay('天快亮了。是时候说出一切了。请大家进行最后的公聊讨论。',3000);
+    dmSay(`最终问题：${act.finalQuestion}`,5500);
+    dmSay('讨论结束后，点击左侧"🗳️ 最终投票"，匿名投出你认为应该为这一切悲剧负最大责任的人。',8500);
+  }else if(actIndex===1){
+    // 第二幕：地下室
+    dmSay(act.intro,500);
+    dmSay('现在进入搜证环节。点击左侧的"🔍 公共线索"标签，查看并解锁你发现的线索。',3000);
+    dmSay('💡 提示：每条线索都需要点击解锁。解锁后所有人都能看到内容。仔细阅读，线索之间可能存在关联。',6000);
+    dmSay('卧室、客厅、书房、画室……还有那个你们都刻意回避的地下室。每个地方都藏着秘密。',9000);
+  }else if(actIndex===2){
+    // 第三幕：秘密
+    dmSay(act.intro,500);
+    dmSay('深夜了。每个人格都有自己的秘密。点击左侧的"🔮 隐藏线索"，查看只有你能看到的信息。',3000);
+    dmSay('有些话，不适合在公开场合说。点击"💬 私聊"，和特定的人格单独交流。',6000);
+    dmSay('💡 提示：建议的私聊组合已经列在隐藏线索页面下方。某些真相，只有在私聊中才能揭开。',9000);
+  }else if(actIndex===3){
+    // 第四幕：我是谁
+    dmSay(act.intro,500);
+    dmSay('天快亮了。是时候说出一切了。请大家进行最后的公聊讨论。',3000);
+    dmSay(`最终问题：${act.finalQuestion}`,5500);
+    dmSay('讨论结束后，点击左侧"🗳️ 最终投票"，匿名投出你认为应该为宁浩之死负最大责任的人。',8500);
+  }
+}
+
+function dmClueHint(clueId){
+  const hints={
+    c1:'便签条上出现了第8种字迹……在你们7个人格之外，还有谁在写？"我等了10年"——这个人是谁？',
+    c2:'7本日记，但最近3个月有3本的字迹变了……有人在模仿你们的笔迹写日记。为什么？',
+    c3:'2010年的旧报纸，8岁的萧何死于爆炸……但你现在还活着。死的那个人，到底是谁？',
+    c4:'吴安顺，智商只有十岁的绑架犯，2020年才醒来……他和你们有什么关系？',
+    c5:'宁海川的名片，M市首富，他说"我知道你还活着"……他在找谁？',
+    c6:'吴安利的尸体被藏在密室里，被麻绳勒死……谁杀了他？又是谁把现场布置成密室？',
+    c7:'治疗精神分裂的违禁药，会导致人格永久消失……谁被注射了这种药？',
+    c8:'冰箱最底层的黑色塑料袋……里面是什么？"萧何，你永远不会离开我了"——这句话是谁写的？',
+    c9:'宁浩童年的照片，给父亲尸体穿孕妇装、剖腹钻进去……这是一个什么样的童年？',
+    c10:'6个人的生日愿望，都被"星期一"实现了……他是怎么做到的？他真的是星期一吗？'
+  };
+  if(hints[clueId]){
+    dmSay(`📌 线索解读：${hints[clueId]}`,1500);
+  }
+}
+
+// DM定时引导（每幕每隔一段时间发一个引导问题）
+function dmStartGuide(actIndex){
+  const guides={
+    0:[
+      '7个人格，共用一具身体。你们平时是怎么通过便签条沟通的？有没有发现过异常？',
+      '星期一，你是主人格。你对其他6个人格了解多少？你记得2010年之前的事吗？',
+      '星期二，你负责管理生活。你有没有发现账户或日程有什么不对劲？',
+      '星期三，你的画总是很黑暗。你画的那些场景，是想象还是记忆？',
+      '星期四，你有暴力倾向。你有没有做过什么自己都不记得的事？',
+      '星期五，你总是在吃。你有没有发现冰箱里的食物总是莫名其妙减少？',
+      '星期六，你喜欢出去玩。你有没有遇到过什么奇怪的人或事？',
+      '星期日，你最沉默。你是不是知道一些其他人不知道的事？'
+    ],
+    1:[
+      '便签条、7本日记、2010年的旧报纸……这些线索都指向了一个名字：宁浩。他是谁？',
+      '医疗记录显示萧何对7岁前的记忆完全缺失。7岁那年，到底发生了什么？',
+      '日记里有3本的字迹最近变了……有人在模仿你们的笔迹。为什么？',
+      '冰箱最底层的黑色塑料袋和"萧何永远不会离开我"的便签……冰箱里藏着什么？',
+      '吴安顺、吴安利、宁海川……这三个姓吴的人，和宁浩是什么关系？',
+      '违禁药会导致人格永久消失……你们中，是不是已经有人格开始消失了？',
+      '搜证差不多了。大家整理一下：宁浩和萧何，到底是什么关系？'
+    ],
+    2:[
+      '深夜的私聊，应该揭开了不少秘密。有人愿意在公聊中分享吗？',
+      '7岁时的绑架案、2010年的爆炸、3个月前的杀人……这些事件之间有什么联系？',
+      '星期一，你的记忆只有2010年之后。2010年的爆炸中，死的到底是谁？',
+      '星期四，你勒死了吴安利。但你记得完整的经过吗？是谁帮你处理了现场？',
+      '星期日，你知道全部真相。你愿意说出来吗？还是继续隐瞒？',
+      '宁浩的意识、死去的星期一……这两者之间，有什么联系？',
+      '天快亮了。在最后一幕之前，你们还有什么话想说？'
+    ],
+    3:[
+      '最后的讨论时间。每个人都应该说出你知道的全部真相。',
+      '现在的"星期一"，到底是萧何还是宁浩？你们有答案了吗？',
+      '7岁时的绑架案，真相是什么？宁浩是加害者，还是也是受害者？',
+      '3个月前吴安利的死，谁应该负责？是动手的星期四，还是幕后的宁浩？',
+      '如果星期一真的是宁浩，你们会怎么做？接纳他，还是驱逐他？',
+      '冰箱里的尸体、消失的人格、星期日的遗书……这场悲剧，该怎么收场？',
+      '投票之前，最后确认一下：你们真的了解全部真相了吗？'
+    ]
+  };
+  const list=guides[actIndex]||[];
+  if(!list.length)return;
+  let idx=0;
+  const sendNext=()=>{
+    if(idx>=list.length)return;
+    dmSay(list[idx],0);
+    idx++;
+    const timer=setTimeout(sendNext,45000+Math.random()*15000);
+    dmTimers.push(timer);
+  };
+  const timer=setTimeout(sendNext,20000);
+  dmTimers.push(timer);
+}
+function addChat(name,message,isSystem){
+  gameState.chatHistory.push({name,message,isSystem});
+  const box=document.getElementById('chatMessages');
+  const cls=isSystem?'system':(name==='DM'?'dm':'');
+  const nameDisplay=(name==='DM'&&!isSystem)?'<span class="dm-tag">DM</span>':name;
+  box.innerHTML+=`<div class="chat-msg ${cls}"><span class="sender">${nameDisplay}：</span>${message.replace(/\n/g,'<br>')}</div>`;
+  box.scrollTop=box.scrollHeight;
+}
+
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  addChat(gameState.myName,msg,false);
+  if(gameState.isHost){
+    broadcast({type:'chat',name:gameState.myName,message:msg});
+  }else{
+    const conn=gameState.connections['host'];
+    if(conn)conn.send({type:'chat',name:gameState.myName,message:msg});
+  }
+  input.value='';
+}
+
+// ==================== 结局与复盘 ====================
+function showEnding(endingType){
+  showScreen('ending');
+  const ending=SCRIPT.endings[endingType];
+  document.getElementById('endingTitle').textContent=ending.title;
+  document.getElementById('endingText').innerHTML=ending.text.replace(/\n/g,'<br>');
+}
+
+function showReview(){
+  showScreen('review');
+  const r=SCRIPT.review;
+  let html=`<div class="review-section"><h3>📖 故事真相</h3><p>${r.truth.replace(/\n/g,'<br>')}</p></div>`;
+  html+=`<div class="review-section"><h3>👥 人物解析</h3>`;
+  Object.entries(r.characters).forEach(([id,desc])=>{
+    const c=SCRIPT.characters.find(x=>x.id===id);
+    html+=`<h4>${c?c.name:id}</h4><p>${desc}</p>`;
+  });
+  html+=`</div>`;
+  html+=`<div class="review-section"><h3>📅 时间线</h3><p>${r.timeline.replace(/\n/g,'<br>')}</p></div>`;
+  document.getElementById('reviewContent').innerHTML=html;
+}
+
+function backToHome(){
+  // 清理状态
+  if(gameState.peer){try{gameState.peer.destroy();}catch(e){}}
+  gameState={phase:'home',isHost:false,peer:null,connections:{},roomId:'',myName:'',myCharId:null,players:[],currentAct:0,actStartTime:0,unlockedClues:[],hiddenCluesShown:[],chatHistory:[],pmHistory:{},currentPM:null,votes:{},gameStartTime:0,cgIndex:0};
+  document.getElementById('playerName').value='';
+  document.getElementById('roomIdInput').value='';
+  document.getElementById('joinArea').classList.add('hidden');
+  showScreen('home');
+}
+
+// 初始化
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+document.getElementById('pmInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendPM();});
+</script>
+</body>
+</html>
