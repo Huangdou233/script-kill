@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>病娇男孩的精分日记 - 现代惊悚剧本杀</title>
+<title>人类一败涂地 - 现代惊悚变格剧本杀</title>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
@@ -13,10 +13,11 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 .screen.active{display:flex}
 
 /* 首页 */
-#home{background:radial-gradient(ellipse at center,#1a0a0a 0%,#0a0a0a 70%);align-items:center;justify-content:center;text-align:center}
+#home{background:radial-gradient(ellipse at center,#1a0a0a 0%,#0a0a0a 70%);align-items:center;justify-content:flex-start;text-align:center;padding-top:30px;overflow-y:auto}
 #home h1{font-size:72px;color:#8b0000;text-shadow:0 0 30px #8b0000,0 0 60px #4a0000;letter-spacing:20px;margin-bottom:10px;animation:flicker 3s infinite}
 #home .subtitle{color:#666;font-size:16px;letter-spacing:8px;margin-bottom:50px}
 @keyframes flicker{0%,100%{opacity:1}50%{opacity:0.85}52%{opacity:0.6}54%{opacity:1}}
+.home-theme-btn{position:absolute;top:15px;right:15px;z-index:10}
 .home-box{background:rgba(20,10,10,0.9);border:1px solid #3a2020;border-radius:8px;padding:30px 40px;width:400px;max-width:90vw}
 .home-box h3{color:#a08060;margin-bottom:20px;font-size:18px}
 .home-box input{width:100%;padding:12px;background:#1a1010;border:1px solid #3a2020;color:#d4c5a9;border-radius:4px;margin-bottom:12px;font-size:14px}
@@ -124,10 +125,11 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 .vote-result{margin-top:20px;padding:20px;background:rgba(20,10,10,0.6);border-radius:8px}
 
 /* 结局 */
-#ending{background:#000;align-items:center;justify-content:center;text-align:center;padding:40px;overflow-y:auto}
-.ending-title{font-size:48px;color:#8b0000;text-shadow:0 0 30px #4a0000;margin-bottom:20px;letter-spacing:10px}
-.ending-text{max-width:700px;line-height:2.2;font-size:15px;color:#bbb;margin-bottom:30px}
+#ending{background:#000;align-items:center;justify-content:flex-start;text-align:center;padding:30px 20px;overflow-y:auto}
+.ending-title{font-size:42px;color:#c41e1e;text-shadow:0 0 20px rgba(196,30,30,0.5);margin:20px 0 30px;letter-spacing:8px;font-weight:bold;padding:15px 30px;border:2px solid #8b0000;border-radius:8px;display:inline-block;background:rgba(139,0,0,0.1)}
+.ending-text{max-width:700px;line-height:2.2;font-size:15px;color:#bbb;margin-bottom:30px;text-align:left}
 .ending-btn{margin-top:20px}
+.ending-label{font-size:14px;color:#888;margin-bottom:10px;letter-spacing:4px}
 
 /* 复盘 */
 #review{background:#0a0a0a;padding:30px;overflow-y:auto}
@@ -159,7 +161,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 
 /* ============ 响应式：手机端 ============ */
 @media (max-width: 768px){
-  #home h1{font-size:48px;letter-spacing:12px}
+  #home h1{font-size:40px;letter-spacing:8px;margin-bottom:8px}
   #home .subtitle{font-size:12px;letter-spacing:4px}
   .home-box{width:90vw;padding:20px}
   .home-box h3{font-size:16px}
@@ -186,7 +188,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
   .sidebar-tab.active{border-left:none;border-bottom:3px solid #8b0000}
   .main-area{flex:1}
   .content-area{padding:12px}
-  .chat-area{height:140px}
+  .chat-area{height:220px}
   .chat-messages{padding:8px 10px;font-size:12px}
   .chat-input input{padding:10px;font-size:14px}
   .chat-input button{padding:10px 14px;font-size:13px}
@@ -208,8 +210,9 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
   .vote-option{padding:14px}
   .vote-option .vname{font-size:14px}
 
-  .ending-title{font-size:32px;letter-spacing:6px}
+  .ending-title{font-size:26px;letter-spacing:4px;padding:10px 20px;margin:15px 0 20px}
   .ending-text{font-size:13px;line-height:2;padding:0 15px}
+  .ending-label{font-size:12px}
   .review-section{padding:15px;font-size:13px;line-height:1.8}
   .review-header h2{font-size:24px;letter-spacing:4px}
 
@@ -218,7 +221,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 }
 
 @media (max-width: 480px){
-  #home h1{font-size:36px;letter-spacing:8px}
+  #home h1{font-size:30px;letter-spacing:4px;margin-bottom:6px}
   .player-list{grid-template-columns:1fr}
   .clue-grid{grid-template-columns:1fr}
   .cg-text{font-size:16px}
@@ -235,16 +238,108 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 .net-mode-tabs{display:flex;gap:8px;margin-bottom:16px;}
 .net-mode-tab{flex:1;padding:10px;text-align:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;cursor:pointer;font-size:13px;color:#aaa;transition:all 0.2s;}
 .net-mode-tab.active{background:rgba(231,76,60,0.2);border-color:#e74c3c;color:#fff;}
+
+/* 日间模式 */
+body.day-mode{background:#f5f0e8;color:#3a2a1a}
+body.day-mode #home{background:radial-gradient(ellipse at center,#e8ddd0 0%,#f5f0e8 70%)}
+body.day-mode .home-theme-btn{background:rgba(255,255,255,0.8);color:#5a3a2a;border:1px solid #c9b89a}
+body.day-mode #home h1{color:#5a3a2a;text-shadow:0 0 20px rgba(90,58,42,0.3)}
+body.day-mode .subtitle{color:#7a5a4a}
+body.day-mode .home-box{background:rgba(255,255,255,0.9);border:1px solid #c9b89a}
+body.day-mode .home-box h3{color:#5a3a2a}
+body.day-mode input{background:#fff;color:#3a2a1a;border:1px solid #c9b89a}
+body.day-mode #lobby{background:#f5f0e8}
+body.day-mode .lobby-player{background:rgba(255,255,255,0.9);border:1px solid #c9b89a;color:#3a2a1a}
+body.day-mode .game-header{background:rgba(245,240,232,0.95);border-bottom:1px solid #c9b89a}
+body.day-mode .act-title{color:#7a5a3a}
+body.day-mode .player-info{color:#3a2a1a}
+body.day-mode .player-info .char-name{color:#8a5a2a}
+body.day-mode .sidebar{background:rgba(245,240,232,0.9);border-right:1px solid #c9b89a}
+body.day-mode .sidebar-tab{color:#5a4a3a;border-bottom:1px solid #d9c8aa}
+body.day-mode .sidebar-tab:hover{background:rgba(200,180,150,0.3)}
+body.day-mode .sidebar-tab.active{background:#fff;border-bottom:3px solid #8a5a2a;color:#5a3a1a}
+body.day-mode .content-area{color:#3a2a1a}
+body.day-mode .chat-area{background:rgba(255,255,255,0.9);border-top:1px solid #c9b89a}
+body.day-mode .chat-messages{color:#3a2a1a}
+body.day-mode .chat-msg .sender{color:#7a5a3a}
+body.day-mode .chat-msg.dm .sender{color:#8a2a2a}
+body.day-mode .chat-msg.system{color:#6a6a6a}
+body.day-mode .chat-input input{background:#fff;color:#3a2a1a;border:1px solid #c9b89a}
+body.day-mode #cg{background:#f5f0e8}
+body.day-mode #cgText{color:#3a2a1a}
+body.day-mode #ending{background:#f5f0e8;color:#3a2a1a}
+body.day-mode #review{background:#f5f0e8;color:#3a2a1a}
+body.day-mode .scrollbar::-webkit-scrollbar-thumb{background:#c9b89a}
+/* 房间号和语音选择 */
+.room-info{display:flex;align-items:center;gap:8px;margin-right:auto}
+.room-id-display{font-size:13px;color:#a08060;background:rgba(0,0,0,0.3);padding:4px 10px;border-radius:4px}
+.voice-select{background:rgba(30,20,20,0.9);color:#d4c4a8;border:1px solid #5a4030;border-radius:4px;padding:4px 6px;font-size:12px;cursor:pointer;max-width:120px}
+.voice-select option{background:#1a1210;color:#d4c4a8}
+/* 玩家列表面板 */
+.player-list-panel{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(20,15,15,0.97);border:1px solid #5a4030;border-radius:8px;padding:0;z-index:1000;min-width:280px;max-width:90vw;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+.player-list-panel.show{display:block}
+.player-list-header{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid #3a2820;color:#a08060;font-weight:bold}
+.player-list-content{padding:10px 15px;max-height:60vh;overflow-y:auto}
+.player-list-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #2a1f18;color:#d4c4a8;font-size:14px}
+.player-list-item:last-child{border-bottom:none}
+.player-list-item .player-role{color:#8a6a4a;font-size:12px}
+.player-list-item.host-badge{color:#c9a04a;font-size:11px;margin-left:6px}
+/* 日间模式补全 */
+body.day-mode .room-id-display{color:#5a3a2a;background:rgba(255,255,255,0.7)}
+body.day-mode .voice-select{background:#fff;color:#3a2a1a;border:1px solid #c9b89a}
+body.day-mode .voice-select option{background:#fff;color:#3a2a1a}
+body.day-mode .player-list-panel{background:rgba(255,250,245,0.98);border:1px solid #c9b89a}
+body.day-mode .player-list-header{border-bottom:1px solid #d9c8aa;color:#5a3a2a}
+body.day-mode .player-list-item{border-bottom:1px solid #e8dcc8;color:#3a2a1a}
+body.day-mode .player-list-item .player-role{color:#7a5a3a}
+body.day-mode .script-content{background:rgba(255,255,255,0.9);border-color:#c9b89a;color:#3a2a1a}
+body.day-mode .script-content h3,body.day-mode .script-content h4{color:#5a3a1a;border-color:#d9c8aa}
+body.day-mode .script-content .secret{background:rgba(139,42,42,0.08);border-left-color:#8a2a2a}
+body.day-mode .script-content p[style*="color:#888"],body.day-mode .script-content p[style*="color:#ccc"]{color:#5a4a3a!important}
+body.day-mode .script-content h4[style*="color:#a08060"]{color:#7a5a3a!important}
+body.day-mode .script-content div[style*="background:#1a1a1a"]{background:rgba(255,255,255,0.7)!important;border-left-color:#8a5a2a!important}
+body.day-mode .clue-card{background:rgba(255,255,255,0.9);border:1px solid #c9b89a;color:#3a2a1a}
+body.day-mode .clue-card.locked{opacity:0.6}
+body.day-mode .clue-detail-box{background:#f5f0e8;color:#3a2a1a;border:1px solid #c9b89a}
+body.day-mode .vote-option{background:rgba(255,255,255,0.9);border:1px solid #c9b89a;color:#3a2a1a}
+body.day-mode .vote-option.selected{border-color:#8a5a2a;background:#fff}
+body.day-mode .vote-option .vname{color:#5a3a1a}
+body.day-mode .vote-option .vrole{color:#7a5a4a}
+body.day-mode .pm-user{background:rgba(255,255,255,0.8);border:1px solid #c9b89a;color:#3a2a1a}
+body.day-mode .pm-chat{background:rgba(255,255,255,0.9);border:1px solid #c9b89a}
+body.day-mode .pm-msg{color:#3a2a1a}
+body.day-mode .pm-input input{background:#fff;color:#3a2a1a;border:1px solid #c9b89a}
+body.day-mode .sticky-note{background:#fff8e0;color:#3a2a1a;border:1px solid #d9c890}
+body.day-mode .diary-entry{background:rgba(255,255,255,0.8);border-left:3px solid #8a5a2a;color:#3a2a1a}
+body.day-mode .secret-label{color:#8a2a2a}
+body.day-mode .btn{background:#8a5a2a;color:#fff}
+body.day-mode .btn:hover{background:#a06a3a}
+body.day-mode .btn-primary{background:#6a4a2a}
+body.day-mode .ending-title{color:#8b2a2a;border-color:#8b2a2a;background:rgba(139,42,42,0.08);text-shadow:0 0 10px rgba(139,42,42,0.2)}
+body.day-mode .ending-label{color:#7a5a4a}
+body.day-mode .review-section{background:rgba(255,255,255,0.8);border:1px solid #c9b89a;color:#3a2a1a}
+body.day-mode .review-section h3{color:#5a3a1a}
+body.day-mode .review-section h4{color:#7a4a2a}
+body.day-mode .solo-char-btn{background:rgba(255,255,255,0.8);border-color:#c9b89a;color:#5a4a3a}
+body.day-mode .solo-char-btn:hover{border-color:#8a6a4a;color:#3a2a1a}
+body.day-mode .solo-char-btn.active{background:#fff;border-color:#8a5a2a;color:#5a3a1a}
+body.day-mode .content-area{background:#f5f0e8}
+body.day-mode .main-area{background:#f5f0e8}
+body.day-mode .game-body{background:#f5f0e8}
+body.day-mode .btn-primary{background:#8a5a2a;color:#fff}
+body.day-mode .btn-secondary{background:#fff;color:#5a3a2a;border:1px solid #c9b89a}
+
 </style>
 </head>
 <body>
 
 <!-- 首页 -->
 <div id="home" class="screen active">
-  <h1>病娇男孩的<br>精分日记</h1>
-  <div class="subtitle">人 格 分 裂 · 地 下 室 囚 禁 · 日 记 还 原</div>
+  <button class="music-toggle home-theme-btn" id="homeThemeToggle" onclick="toggleTheme()" title="日间/夜间模式">☀️</button>
+  <h1>人类一败涂地</h1>
+  <div class="subtitle">意 识 畸 变 · 密 室 凶 案 · 谎 言 博 弈</div>
   <div class="home-box">
-    <h3>7人剧本 · 180-240分钟</h3>
+    <h3>4人剧本 · 120-150分钟</h3>
     <input type="text" id="playerName" placeholder="输入你的名字" maxlength="10">
     <div class="btn-group" style="margin-bottom:15px">
       <button class="btn btn-primary" onclick="createRoom()">创建房间</button>
@@ -258,7 +353,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
       <button class="btn btn-primary" onclick="joinRoom()" style="width:100%">加入</button>
     </div>
   </div>
-  <div style="margin-top:30px;color:#444;font-size:12px">纯前端WebRTC联机 · 无需服务器 · 打开即玩<br><span style="color:#888;font-size:11px;">💡 Firebase实时数据库联机 · 跨网络稳定连接 · 手机电脑均可
+  <div style="margin-top:30px;color:#444;font-size:12px">Firebase实时数据库联机 · 跨网络稳定连接 · 手机电脑均可<br><span style="color:#888;font-size:11px;">💡 无需自建服务器 · 打开即玩 · 支持4人同时在线
 <div class="firebase-config" id="firebaseConfigPanel">
   <h4>🔥 Firebase 配置（首次使用需填写）</h4>
   <textarea id="firebaseConfigInput">{
@@ -292,6 +387,8 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
   <div class="lobby-footer">
     <button class="btn" onclick="toggleReady()" id="readyBtn">准备</button>
     <button class="btn btn-primary hidden" id="startBtn" onclick="startGame()">开始游戏（需全部准备）</button>
+    <button class="btn" onclick="leaveRoom()">退出房间</button>
+    <button class="btn hidden" id="disbandBtn" onclick="disbandRoom()" style="background:#8b0000;color:#fff">解散房间</button>
   </div>
 </div>
 
@@ -305,13 +402,29 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 <div id="game" class="screen">
   <div class="game-header">
     <div class="act-title" id="actTitle">第一幕</div>
+    <div class="room-info">
+      <span class="room-id-display" id="roomIdDisplayHeader">房间：------</span>
+      <button class="music-toggle" onclick="togglePlayerList()" title="玩家列表">👥</button>
+      <select id="voiceSelect" class="voice-select" onchange="changeVoice(this.value)" title="DM语音音色"></select>
+    </div>
     <div class="player-info">
       <span id="soloBadge" class="solo-badge hidden">单人模式</span>
       <span>你是：</span><span class="char-name" id="myCharName">未分配</span>
       <span class="timer" id="gameTimer"></span>
+      <button class="music-toggle" id="ttsToggle" onclick="toggleTTS()" title="DM语音朗读">🔇</button>
+      <button class="music-toggle" id="themeToggle" onclick="toggleTheme()" title="日间/夜间模式">☀️</button>
       <button class="music-toggle" id="musicToggle" onclick="toggleBGM()" title="背景音乐">♪</button>
+      <button class="music-toggle" onclick="leaveRoom()" title="退出房间" style="font-size:14px">✕</button>
     </div>
     <div class="solo-char-switch hidden" id="soloCharSwitch"></div>
+  </div>
+  <!-- 玩家列表面板 -->
+  <div class="player-list-panel" id="playerListPanel">
+    <div class="player-list-header">
+      <span>玩家列表</span>
+      <button class="music-toggle" onclick="togglePlayerList()" style="font-size:14px">✕</button>
+    </div>
+    <div class="player-list-content" id="playerListContent"></div>
   </div>
   <div class="game-body">
     <div class="sidebar" id="sidebar"></div>
@@ -352,6 +465,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 
 <!-- 结局 -->
 <div id="ending" class="screen">
+  <div class="ending-label">— 结局 —</div>
   <div class="ending-title" id="endingTitle"></div>
   <div class="ending-text" id="endingText"></div>
   <button class="btn btn-primary ending-btn" onclick="showReview()">查看完整复盘</button>
@@ -362,7 +476,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 <div id="review" class="screen scrollbar">
   <div class="review-header">
     <h2>完 整 复 盘</h2>
-    <div style="color:#666;font-size:14px">《病娇男孩的精分日记》真相还原</div>
+    <div style="color:#666;font-size:14px">《人类一败涂地》真相还原</div>
   </div>
   <div id="reviewContent"></div>
   <div style="text-align:center;padding:20px">
@@ -373,214 +487,198 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#0a0a0a;color:#d4c5a9;o
 <script>
 // ==================== 剧本数据 ====================
 const SCRIPT = {
-  title: '病娇男孩的精分日记',
+  title: '人类一败涂地',
   cgLines: [
-    '我叫萧何。',
-    '我一生的时间，是别人的七分之一，生命的厚度却是别人的七倍。',
-    '因为这具身体里住着七个"我"。',
-    '但别误会，我们可不像电影里那些暴戾和不可理喻的分裂人格。',
-    '为了能更好的同处，我们分别取名星期一至星期日。',
-    '事实上，我们也是按照一周7天轮流出现，拥有自己独立的生活。',
-    '我们之间从未打过照面，便签条上的文字是我们沟通的唯一途径。',
-    '除此之外，每个人都有一本日记，记录着自己的小秘密。',
-    '我们彼此约定，绝对不能偷看其他人的日记。',
-    '总之，我有七个我，我便拥有了更丰盈的生命和更孤单的生活。',
-    '热闹是我的，孤独也是我的。',
-    '直到那一天，一切都开始不对劲了……',
-    '便签条上出现了不属于任何人的字迹。',
-    '日记里多了我们没写过的内容。',
-    '而冰箱里，似乎藏着一个不能说的秘密。'
+    '你有没有做过这样的梦？',
+    '从高处坠落，风在耳边呼啸，地面越来越近。',
+    '你想喊，却发不出声音；想抓，却什么也抓不到。',
+    '然后，你摔在地上，血肉模糊。',
+    '但你没有醒。',
+    '因为这不是梦。',
+    '城郊，老旧高层公寓，1204室。',
+    '四个互不相识的人，因为不同的原因，聚在了这里。',
+    '最近半个月，他们每晚都做着同一个噩梦——坠落。',
+    '公寓里的东西会自己移动，深夜传来沉闷的坠地声。',
+    '镜子里，偶尔会闪过不属于自己的影子。',
+    '直到那天清晨，房东陈默死在了客厅。',
+    '尸体呈现出诡异的摔伤姿态，可门窗全部从内部反锁。',
+    '一个完美的密室。',
+    '而他们四个人的记忆，都出现了断层。',
+    '现实与幻觉的边界，正在瓦解。',
+    '某种扭曲的力量，正在篡改所有人的认知。',
+    '人类一败涂地——',
+    '不是因为死亡，而是因为，你已经分不清自己是谁了。'
   ],
-  background: '萧何，24岁，患有解离性身份障碍（DID），体内有7个人格，分别以星期一到星期日命名。他们按照一周7天轮流出现，通过便签条沟通，每个人格有一本独立的私人日记，约定互不偷看。萧何的父母早逝，由奶奶抚养长大。故事的核心人物宁浩，有着极其黑暗的童年：小时候目睹父亲上吊自杀，竟给父亲尸体穿上孕妇装、剖开肚子钻了进去。后来被亲生父亲宁海川（M市首富）接走，但宁浩从不承认这个父亲。宁浩患有严重交友障碍，2009年遇到智商只有十岁的吴安顺，两人策划了多起绑架杀人案——那些被绑架的孩子都因为"不愿意和宁浩做朋友"而被杀害。2010年，宁浩遇到了精神分裂的萧何，认为自己终于交到了真正的朋友。在吴安顺配合下，宁浩制造爆炸假死，真正的萧何主人格"星期一"在爆炸中身亡，而宁浩则取代了"星期一"的位置，照顾其他六个人格。2020年萧何生日，六个人格许下不同愿望，宁浩找到昏迷醒来的吴安顺帮他们完成了愿望，随后逼吴安顺自首。宁海川因未找到宁浩尸体，怀疑儿子还活着，收买了吴安顺的哥哥吴安利。吴安利审问了萧何的七个人格，宁浩为保护真相勒死了吴安利，却被注射了治疗精神分裂的违禁品陷入昏迷。醒来后宁浩将现场制造成密室，帮萧何洗脱嫌疑。但违禁品导致萧何的人格逐渐消失，每消失一个，宁浩就多扮演一个、替他们写日记，最后只剩下患抑郁症的星期日。星期日得知真相后割腕自杀，宁浩无法接受，偷走萧何的尸体放进冰箱，让萧何永远陪在他身边。',
+  background: '城郊一栋建成于上世纪90年代的老旧高层公寓，1204室是一套四居室，由房东陈默出租给四名年轻租客。这栋公寓的选址极为特殊——它恰好建在一处被称为"意识裂隙"的地磁异常点上。长期居住于此的人，负面情绪、愧疚感和恐惧会被无限放大，记忆会被篡改，认知会被扭曲。\n\n房东陈默，表面上是一个普通的中年男人，实际上是一个"意识寄生体"。他在这栋公寓里生活了二十年，通过诱导租客产生强烈的负面情绪，吞噬他们的意识碎片来维持自身存在。每一个住进1204室的人，都是他精心挑选的"猎物"——他们都有着不可告人的过去，都背负着沉重的愧疚。\n\n苏晚的妹妹三年前因她的疏忽坠楼身亡，她一直活在自责中；陆恺开发的社交APP因算法漏洞导致一名少女被网暴自杀，他隐瞒了真相；江驰在一次急救中因个人情绪失误导致病人死亡，他篡改了急救记录；许昭的妻子五年前在这栋公寓坠楼身亡，他坚信不是自杀，化名租下房子回来调查。\n\n陈默利用他们的愧疚感，在梦境中反复播放"坠落"的画面，逐步侵蚀他们的意识。当他准备完成最终的意识转移、彻底占据其中一个人的身体时，许昭发现了他的秘密。在一个深夜，许昭利用公寓的意识畸变特性，在陈默最虚弱的意识转换瞬间，将其"推落"——不是物理上的推落，而是在意识层面将其撕裂。陈默的肉体在现实中呈现出高空坠落的摔伤姿态，而物理空间上，门窗全部从内部反锁，形成了一个无法用常理解释的密室。\n\n但公寓的力量也反噬了许昭——他的记忆被篡改，他不记得自己杀了人，只留下反复的坠落噩梦。四个人的记忆都出现了断层，真相被掩埋在意识的废墟之下。',
   characters: [
     {
-      id:'mon', name:'星期一', gender:'男', age:24,
-      avatar:'😶',
-      desc:'温和的主人格，萧何的"最初"。',
-      publicInfo:'星期一是第一个出现的人格，也是最温和的一个。他在一家书店工作，性格安静，喜欢读书。他是7个人格中最"正常"的，也是其他人格都依赖的存在。他对便签条上的异常最敏感，总是第一个发现不对劲。',
-      secret:'你最近发现，自己的记忆有严重的断层。你不记得2010年之前的任何事情，而且你发现，日记里"星期一"写的内容，有些你根本不记得写过。更可怕的是，你在镜子里看自己的时候，有时候会觉得那张脸很陌生——你开始怀疑，自己到底是不是"真正"的星期一。',
-      script:{
-        act1:'你醒来时，发现便签条上多了一行字，不是你们任何人的字迹："他快醒了。"你不知道这是谁写的。你翻了翻自己的日记，发现最后几页的字迹虽然像你的，但你完全不记得写过。你感到一阵寒意——在你们7个人格之外，还有谁在写东西？',
-        act2:'搜证时你发现了一张2010年的旧报纸，上面报道了一起爆炸案，死者名单里有一个名字让你浑身发冷——"萧何，男，8岁"。你不记得有过爆炸，更不记得自己死过。你开始怀疑：2010年到底发生了什么？现在的你，真的是你吗？',
-        act3:'你在星期日的隐藏日记里看到了一句话："你不是萧何，你是宁浩。星期一在2010年就死了。"你感到天旋地转。你想起了那些记忆空白，想起了便签条上陌生的字迹，想起了冰箱里奇怪的味道……难道，你真的不是萧何？那你是谁？真正的星期一，又去了哪里？'
-      }
-    },
-    {
-      id:'tue', name:'星期二', gender:'男', age:24,
-      avatar:'📋',
-      desc:'理性的管理者，负责安排生活。',
-      publicInfo:'星期二是7个人格中最理性的一个，他负责管理萧何的财务、日程和健康。他像一台精密的机器，把一切都安排得井井有条。他是唯一会主动看心理医生的人格，他认为情感是不必要的消耗。',
-      secret:'你发现银行账户有异常支出。每个月都有一笔钱转到一个陌生账户，而且最近3个月，支出越来越频繁。你查了一下，收款人叫"吴安顺"。你不认识这个人，也不记得设置过这笔转账。更奇怪的是，你发现最近的超市购物小票上，买的食物越来越多，但你们根本吃不完——有人在替"不存在的人"买东西。',
-      script:{
-        act1:'你按照惯例检查了这个月的账单，发现了那笔异常转账。你在便签条上问了其他人，没有人承认。你开始怀疑，是某个人格在瞒着你做什么。你决定暗中调查。',
-        act2:'搜证时你找到了一份医院的处方单，上面是一种治疗精神分裂的违禁药品，这种药会导致人格逐渐消失。处方日期是3个月前。你还发现了一份购物清单，上面的食物量是正常的3倍——有人在喂3个人吃饭，但你们只有7个人格，而且最近总是有人格"睡过头"不出现。',
-        act3:'你终于查到了吴安顺的身份——一个智商只有十岁的绑架犯，2010年因爆炸案昏迷，3个月前才醒来。你意识到，有人格在和这个危险人物接触。更让你恐慌的是，你发现这个月的便签条上，星期三和星期五的字迹，和上个月不一样了——有人在模仿他们的字迹写便签。'
-      }
-    },
-    {
-      id:'wed', name:'星期三', gender:'男', age:24,
+      id:'su', name:'苏晚', gender:'女', age:24,
       avatar:'🎨',
-      desc:'敏感的艺术家，用画笔记录潜意识。',
-      publicInfo:'星期三是一个画家，他的画风格黑暗压抑，但意外地受欢迎。他敏感多思，是7个人格中最有艺术天赋的。他经常说自己能"看到"一些别人看不到的东西，他的画总是预言着什么。',
-      secret:'你的画里总是出现同一个男人——大约30岁，很瘦，眼神偏执。你不认识他，但每次画到他，你都会莫名地流泪。你问过其他人格，没有人认识这个人。你开始怀疑，这个男人存在于你的潜意识深处，他和你们的过去有着某种联系。',
+      desc:'自由插画师，敏感内向，经常深夜看见奇怪幻象。',
+      publicInfo:'苏晚是一名自由插画师，画风阴暗细腻，在网上小有名气。她性格敏感内向，不擅长与人交往，大部分时间都躲在房间里画画。最近半个月，她经常在深夜看到奇怪的幻象——墙上的影子会动，镜子里有另一个自己。她以为是自己熬夜太多产生了幻觉，但那些幻象越来越真实。她的房间在公寓最里面，窗户对着一栋废弃的教学楼。',
+      secret:'你有一个妹妹，叫苏晴，三年前从你家阳台坠楼身亡。那天你在画画，妹妹说想看看你画的画，你嫌她烦，让她自己去阳台玩。等你反应过来时，她已经爬上了阳台的栏杆，失足掉了下去。你一直认为是自己害死了妹妹。你搬到这栋公寓，是因为这里的房租便宜，而且你想远离那个伤心地。但最近，你在幻象里看到了妹妹——她站在阳台上，对着你笑。你不知道这是幻觉，还是……她真的来了。',
       script:{
-        act1:'你今天又画了一幅画，画的是一个地下室，一个男人被铁链锁在墙上，7个影子围着他。你不知道自己为什么画这个，但画完后你哭了很久。你在便签条上写了这幅画的内容，问其他人有没有类似的梦境。没有人回答你。',
-        act2:'搜证时你在画室角落发现了一幅你完全不记得画过的画。画上是一个男孩，穿着孕妇装，肚子被剖开，另一个男孩从肚子里钻出来。画的右下角有一个签名，不是你的字迹——"宁浩"。你终于想起了什么：7岁时，你被一个叫宁浩的男孩关在地下室，他给你看了他父亲的尸体，那具尸体穿着孕妇装，肚子被剖开。',
-        act3:'你在隐藏线索中看到了宁浩的照片——就是你画里的那个男人。你完整地想起了一切：2009年，你被宁浩绑架，关在地下室。宁浩说他想和你做朋友，你答应了，所以他没有杀你。在地下室的日子里，他是你唯一的陪伴。你对他的感情，是恐惧，也是依赖。2010年的爆炸，是他策划的，他说要"永远和你在一起"。'
+        act1:'你又做了那个梦。梦里你站在阳台上，妹妹在你身后，她拉着你的衣角说："姐姐，你看。"你转过身，她就掉下去了。你惊醒时，发现自己站在房间的窗户前，手搭在窗台上。你不知道自己是怎么走到这里的。你看了一眼手机，凌晨3点17分。客厅里传来一声沉闷的响声，像是有什么东西掉在了地上。你不敢出去看。',
+        act2:'搜证时你在自己的画架后面发现了一幅你完全不记得画过的画。画上是一个小女孩站在阳台上，背对着观众，旁边站着一个模糊的男人身影。画的右下角有一个签名，不是你的字迹——"陈默"。你还在床头柜里找到了妹妹的照片，照片背面写着一行字："她一直在等你。"你感到一阵寒意——你从来没有把妹妹的照片带到这栋公寓来。',
+        act3:'你在隐藏线索中看到了一份心理评估报告，是关于你的。报告上说，你因为妹妹的死产生了严重的创伤后应激障碍，有自我毁灭倾向。报告的最后一页，是陈默的手写批注："愧疚感强烈，意识碎片质量高，适合作为最终容器。"你终于明白了——陈默一直在利用你对妹妹的愧疚，侵蚀你的意识。那些幻象，不是妹妹回来了，是陈默在操控你的记忆。'
       }
     },
     {
-      id:'thu', name:'星期四', gender:'男', age:24,
-      avatar:'😡',
-      desc:'暴躁的保护者，有暴力倾向。',
-      publicInfo:'星期四是7个人格中最暴躁的一个，他有严重的暴力倾向，曾经因为打人被拘留过。他认为自己是"保护者"，负责在危险时刻保护其他人格。他对星期一有特殊的保护欲，认为星期一太软弱，需要他来守护。',
-      secret:'你记得自己杀过一个人。那是几个月前的事，你在一个房间里和一个男人发生了冲突，你用麻绳勒住了他的脖子。但你不记得那个男人是谁，也不记得后来发生了什么。你只记得他临死前说的一句话："你不是萧何，你是宁浩。"你把这件事写在了日记里，但第二天，那页日记就被撕掉了。',
+      id:'lu', name:'陆恺', gender:'男', age:27,
+      avatar:'💻',
+      desc:'互联网程序员，作息昼夜颠倒，手上藏有一份公寓的旧档案。',
+      publicInfo:'陆恺是一名互联网公司的后端程序员，作息昼夜颠倒，经常凌晨三点还在写代码。他性格理性冷静，不相信鬼神之说，认为所有异常现象都有科学解释。他手上藏有一份这栋公寓的旧档案——是他在租房前花了很大力气查到的，档案里记录了这栋公寓二十年来发生的多起坠楼事件。他没有告诉其他租客，因为他觉得"说了也只会引起恐慌"。',
+      secret:'两年前，你主导开发了一款社交APP，其中有一个"推荐可能认识的人"的算法。这个算法有一个严重的漏洞——它会把有过矛盾的人推荐给对方，导致一个名叫林小语的17岁女孩被全班同学网暴，最终跳楼自杀。你发现了漏洞，但你没有上报，而是偷偷修复了，删除了所有日志。你以为没有人知道。但最近，你总是收到匿名邮件，邮件里只有一句话："你杀了她。"你查不到发件人。你搬到这栋公寓，是因为公司裁员，你需要便宜的住处。但你总觉得，有什么东西在跟着你。',
       script:{
-        act1:'你最近总是做同一个梦：一个陌生男人向你冲过来，你手里拿着麻绳。每次梦到这里你就会惊醒，手上全是汗。你知道这不是梦——这是记忆。你杀过人。你在便签条上试探性地问其他人，有没有人记得几个月前发生过什么。没有人回答。',
-        act2:'搜证时你在玄关的鞋柜里找到了一卷麻绳，上面有暗红色的痕迹——是血。你认得这卷麻绳，就是你梦里用的那卷。你还在客厅发现了挣扎的痕迹，茶几角有撞击的凹痕。你开始恐慌：你杀的那个人，尸体去哪了？是谁帮你处理的？',
-        act3:'你终于完整地想起了那天的事：几个月前，一个叫吴安利的男人闯进了家里，他说他是吴安顺的哥哥，他要找宁浩。你和他打了起来，你勒死了他。但你也被他注射了一针什么东西，然后就失去了意识。等你醒来时，现场已经被清理干净了，被布置成了一个密室。是星期一帮你处理的——但星期一为什么要帮你？他到底知道多少？'
+        act1:'你又在凌晨三点收到了那封匿名邮件。这次的内容不一样了——是一张照片，拍的是你现在住的公寓大门。你冲到窗前往下看，楼下没有人。你回到电脑前，邮件已经消失了，收件箱里空空如也。你以为是自己眼花了，但你清楚地记得，你没有删过那封邮件。你打开那份公寓旧档案，翻到最后一页——上面记录着五年前的一起坠楼事件，死者叫"许梦瑶"，从1204室的窗户坠下。你突然意识到，你住的就是1204室。',
+        act2:'搜证时你在自己的电脑里发现了一个隐藏文件夹，你完全不记得创建过。文件夹里有一份代码，是你两年前写的那个漏洞算法，但被人修改过——修改后的算法会主动放大用户的负面情绪，诱导用户产生自杀倾向。修改者的ID是"chenmo"。你还在公寓的网络路由器里发现了一个后门程序，有人一直在监控所有租客的网络活动和电脑摄像头。你开始恐慌：陈默不仅是房东，他还在监控你们所有人。',
+        act3:'你在隐藏线索中看到了林小语的遗书。遗书上写着："那个APP把我所有的秘密都告诉了别人，我没有办法再活下去了。"遗书的最后，是一张截图——截图上的APP界面，清清楚楚地显示着你的名字作为开发者。你还发现，陈默的电脑里有一份"租客筛选名单"，上面详细记录了每个租客的罪行和愧疚点。你的名字旁边写着："负罪感强，逻辑思维清晰，可作为意识转移的备选容器。"你终于明白，你从住进这里的第一天起，就是猎物。'
       }
     },
     {
-      id:'fri', name:'星期五', gender:'男', age:24,
-      avatar:'🍖',
-      desc:'胆小的吃货，总是在害怕。',
-      publicInfo:'星期五是7个人格中最胆小的一个，他总是在害怕，害怕黑暗，害怕陌生人，甚至害怕其他人格。他很少出门，大部分时间都躲在家里吃东西。他是7个人格中最"弱"的，经常被星期四骂"没用"。但他有一个特点：他的味觉最灵敏，他能尝出食物里最细微的差别。',
-      secret:'你最近发现，冰箱里的食物总是莫名其妙地减少。你明明记得自己买了很多吃的，但每次打开冰箱，都少了一半。更奇怪的是，你最近总是吃到一种你不喜欢的菜——红烧肉。你从来不吃红烧肉，但最近的便签条上，"星期五"写了好几次"今天吃了红烧肉，很好吃"。你怀疑，有人在冒充你。',
+      id:'jiang', name:'江驰', gender:'男', age:26,
+      avatar:'🚑',
+      desc:'急救医护人员，见识过无数伤痛，隐瞒着一段过去事故。',
+      publicInfo:'江驰是一名急救中心的医护人员，见过太多生死，性格沉稳但有些冷漠。他轮班制工作，经常不在家。他的医学知识丰富，是四个人中唯一能准确判断死因和伤情的人。他对陈默的死表现得异常冷静，第一时间检查了尸体并确认了死亡。其他租客觉得他"太冷了"，但他只是觉得——见多了死亡，就没什么好怕的了。',
+      secret:'一年前，你在一次急救任务中，遇到了一个心脏骤停的中年男人。你本可以救活他，但在急救过程中，你接到了前女友的电话，她说她要结婚了。你分了心，胸外按压的节奏乱了几秒。就是这几秒，病人错过了最佳抢救时间，死了。你在急救记录上写了"到达时已无生命体征"，篡改了事实。你以为没有人发现。但从那以后，你每次值班都会遇到"坠楼"的伤者——每一个都在你面前死去。你开始失眠，开始怀疑是不是那个死者在诅咒你。你搬到这栋公寓，是因为它离急救中心近。但你没想到，这里的坠楼事件，比你想象的更多。',
       script:{
-        act1:'你今天又发现冰箱里的食物少了。你在便签条上抱怨了这件事，星期二说可能是你记错了。但你确定自己没记错——你对食物的记忆比任何人都清楚。你开始怀疑，是不是有人格在你不知道的时候，用了你的身体吃东西。',
-        act2:'搜证时你在厨房发现了一张外卖订单，是3天前的星期五——也就是你应该掌控身体的那天。订单上是红烧肉、糖醋排骨、油炸鸡腿——全都是你不吃的东西。但订单的收货电话是你的，地址也是你家。你还在垃圾桶里发现了对应的餐盒。这意味着，3天前的星期五，不是你。',
-        act3:'你在隐藏线索中看到了一份医疗报告，上面写着"患者萧何，因注射违禁药物导致人格解离，部分人格已进入休眠状态"。报告日期是3个月前。你终于明白了：你们中的一些人格，已经"消失"了。而那些消失的人格的位置，被某个人顶替了——他在替他们写便签、写日记、吃东西、生活。你开始恐慌：下一个消失的，会不会是你？'
+        act1:'你刚下夜班，回到公寓时是凌晨4点。你在玄关换鞋时，听到客厅里有声音——像是有人在喘气，很微弱。你打开灯，看到陈默躺在客厅地板上，姿势很奇怪，像是从高处摔下来的。你冲过去检查，瞳孔散大，颈动脉搏动消失，已经死了。你注意到一个细节：陈默的指甲缝里有血迹，但他身上没有开放性伤口。你下意识地看了一眼自己的手——你的指甲修剪得很短，不可能抓伤他。你报了警，但警察说，这栋公寓的信号有问题，他们的定位系统找不到具体位置。你决定先保护现场，等天亮再说。',
+        act2:'搜证时你在卫生间的药柜里发现了一瓶肌肉松弛剂——这是急救用药，普通人不可能有。药瓶上的标签被撕掉了，但你认得这种药。你还在陈默的卧室里找到了一份病历，上面写着："患者陈默，患有严重的人格解离症状，伴随记忆断层和认知扭曲，建议住院治疗。"病历的主治医师签名，是你一年前去世的那个病人的名字。你浑身发冷——那个病人已经死了一年了，怎么可能给陈默写病历？',
+        act3:'你在隐藏线索中看到了一年前那起急救的完整记录。记录显示，病人在到达医院时还有微弱的生命体征，是你的操作失误导致了死亡。记录的最后，有一段你不记得写过的备注："如果我当时没有接那个电话，他就不会死。他的名字叫陈建国，他有一个儿子，叫陈默。"你终于明白了——陈默就是那个死者的儿子。他查到了真相，他租下这栋公寓，把你引到这里，就是为了复仇。但他不是要杀你——他要吞噬你的意识，让你永远活在愧疚里。'
       }
     },
     {
-      id:'sat', name:'星期六', gender:'男', age:24,
-      avatar:'🎉',
-      desc:'享乐主义者，喜欢社交和玩乐。',
-      publicInfo:'星期六是7个人格中最外向的一个，他喜欢出去玩，喜欢交朋友，是7个人格中社交圈最广的。他认为人生苦短，应该及时行乐。他经常在便签条上抱怨其他人格太无趣，把生活过得一团糟。他是唯一会主动谈恋爱的人格，但每次都因为"人格切换"而告吹。',
-      secret:'你发现手机里有一张照片，是你和一个陌生男人在酒吧的合影，拍摄日期是上个月的星期六——也就是你应该掌控身体的那天。你不记得拍过这张照片，也不认识这个男人。但照片里的"你"，笑得很开心，那种笑是你从来没有过的——温柔、依赖，甚至有些痴迷。你开始怀疑，那天的"星期六"，不是你。',
+      id:'xu', name:'许昭', gender:'男', age:25,
+      avatar:'👁️',
+      desc:'无业，长期蜗居在家，行为古怪，对这栋公寓异常熟悉。',
+      publicInfo:'许昭是四个人中最神秘的一个。他没有工作，整天待在公寓里，行为古怪——经常在深夜站在客厅的窗户前一动不动，对着空气说话。他对这栋公寓异常熟悉，知道哪里有隐藏的管道，哪面墙是空心的，甚至知道房东陈默的生活习惯。其他租客都觉得他很奇怪，但他从不解释。他的房间在客厅旁边，是四个房间里最小的一个，但他似乎并不在意。',
+      secret:'你不叫许昭。你真名叫许峥，五年前，你的妻子许梦瑶在这栋公寓的1204室坠楼身亡。警方判定为自杀，但你不相信——你妻子没有抑郁症，她那天还在电话里跟你说晚上想吃什么。你花了五年时间调查这栋公寓，终于发现了"意识裂隙"的秘密，也发现了房东陈默的真实身份。你化名"许昭"租下1204室最小的房间，就是为了近距离监视陈默，寻找为妻子复仇的机会。你发现陈默在进行某种"意识转移"的仪式，他会在意识最虚弱的时候，被公寓的力量暂时"固定"在现实与意识的夹缝中。你知道，那是唯一能杀死他的机会。但你不确定，你是否真的下了手——因为你的记忆，也出现了断层。',
       script:{
-        act1:'你翻手机时发现了那张合影。你在便签条上问了其他人，没有人承认是自己拍的。你开始怀疑，在你们7个人格之外，还有第8个人格——或者，是某个人格在冒充你。你决定暗中调查。',
-        act2:'搜证时你在宁浩的遗物里发现了一部手机，手机里有很多照片，都是宁浩和"萧何"的合影。但照片里的"萧何"，表情和你完全不一样——那是一种你从未有过的表情，温柔、依赖，甚至有些病态的痴迷。你还发现了聊天记录，宁浩对"萧何"说："我帮你完成了所有愿望，你永远都是我最好的朋友。"',
-        act3:'你终于认出了合影里的男人——他就是宁浩。你想起了上个月的那天：你在酒吧遇到了一个男人，他说他认识你，说你们是"最好的朋友"。你和他聊了很久，他对你的一切都了如指掌。但第二天你醒来时，完全不记得这件事。现在你明白了：那天和宁浩见面的，不是你，是"星期一"。而星期一，就是宁浩。'
-      }
-    },
-    {
-      id:'sun', name:'星期日', gender:'男', age:24,
-      avatar:'🌙',
-      desc:'抑郁的守秘者，知道全部真相。',
-      publicInfo:'星期日是7个人格中最沉默的一个，他很少在便签条上说话，每次出现都只写几句消极的话。其他人格都觉得他很阴郁，但又莫名地信任他。他是7个人格中最"老"的——他说自己记得所有事，从7岁到现在。他总是在日记里留下一些意味深长的话，像是在暗示什么。',
-      secret:'你知道全部真相。你知道7岁时发生了什么，知道宁浩是谁，知道2010年的爆炸，知道星期一已经死了，知道现在的"星期一"是宁浩假扮的，知道吴安利是被宁浩（借星期四的手）杀的，知道人格正在一个个消失，也知道冰箱里藏着什么。你一直不说，因为你怕——你怕真相会毁了这个家。但你也知道，你撑不了多久了。',
-      script:{
-        act1:'你在便签条上写了一句话："他快醒了。"你知道其他人看不懂，但你必须写。你感觉到，宁浩的意识正在越来越强，他快要完全掌控这具身体了。你必须在那之前，让所有人知道真相——但你又害怕，真相会让所有人崩溃。',
-        act2:'搜证时你故意引导大家发现了地下室的证据。你知道，是时候了。你在便签条上写下了宁浩的名字，这是你第一次主动提起他。你看着其他人格一个个震惊、崩溃，你心里很痛，但你知道，这是必须的。',
-        act3:'你终于说出了全部真相：7岁时，萧何被宁浩绑架，在地下室产生了6个人格（星期二到星期日）来保护自己。最初的主人格"星期一"在2010年的爆炸中死了。宁浩在爆炸中假死，然后取代了沉睡的星期一，成为了"星期一"。他照顾了你们10年，他以为这样就是"永远在一起"。但几个月前，吴安利的出现打破了平静。宁浩杀了吴安利，却被注射了违禁药，导致人格开始消失。宁浩开始替消失的人格写日记、生活。现在，只剩下你了。你知道，下一个就是你。你已经做好了准备——你选择用自己的方式，结束这一切。'
+        act1:'你又在凌晨3点醒了。你不知道自己是怎么醒的，但你知道，陈默今晚有动作。你悄悄打开房门，看到客厅的窗户开着，陈默站在窗前，背对着你。他的身体在发光——不是真的光，是一种你无法形容的、像是空气在扭曲的感觉。你想走过去，但你的腿动不了。然后你听到了一声闷响，陈默倒在了地上。你冲过去，他已经死了。你看着自己的手——手在发抖，但你不记得自己做了什么。你回到房间，锁上门，告诉自己：你什么都没做。但你知道，你在撒谎。',
+        act2:'搜证时你在自己的房间地板下发现了一个铁盒，里面是你五年来收集的所有证据——公寓的坠楼事件记录、陈默的真实身份调查、你妻子的尸检报告（你托人偷偷拿到的，上面显示她死前有明显的意识混乱症状）。铁盒最底层，是一本日记，最后一页的日期是昨天晚上，字迹是你的，但你完全不记得写过："他今晚要完成转移。我在他进入夹缝的瞬间，把他推了下去。不是用手，是用这栋公寓的力量。他死了，但梦瑶也回不来了。我记不清了，也许是公寓不想让我记清。"',
+        act3:'你在隐藏线索中看到了妻子临死前的最后一段记忆——是公寓的意识裂隙保存下来的。你看到陈默站在你妻子身后，对她说："跳下去吧，跳下去就不会痛苦了。"你妻子的眼神是空洞的，她像被操控了一样，爬上了窗台。你终于明白了一切：陈默用意识操控杀死了你妻子，然后用同样的方法操控了其他租客。你杀了他，你是凶手，但你也是唯一一个试图阻止他的人。现在，你需要决定：是承认一切，让真相大白，还是继续隐藏，让这栋公寓的秘密永远被埋葬？'
       }
     }
   ],
   acts: [
     {
-      id:1, title:'第一幕：便签条',
-      intro:'你们7个人格，共用着同一具身体。今天是星期一，你们像往常一样，在便签条上交流着各自的生活。但今天的便签条，似乎有些不一样——最后多了一行不属于任何人的字。',
+      id:1, title:'第一幕：噩梦',
+      intro:'凌晨四点，1204室。你们四个人被客厅传来的沉闷声响惊醒。当你们聚集在客厅时，发现房东陈默倒在地上，已经没有了呼吸。尸体呈现出诡异的摔伤姿态，可门窗全部从内部反锁。更奇怪的是，你们每个人的记忆，都出现了不同程度的断层。在警察到来之前，你们需要先弄清楚——昨晚到底发生了什么？',
       duration:30,
       icebreakers:[
-        '请每个人格做自我介绍，说说你是星期几，你的性格和日常。',
-        '你们平时是怎么通过便签条沟通的？有没有发生过异常？',
-        '你对其他6个人格有什么看法？你们之间的关系如何？'
+        '请每个人做自我介绍，说说你是谁，为什么租住在1204室。',
+        '你们最近都反复做着同一个"坠落"的噩梦，说说你的梦是什么样的。',
+        '你觉得公寓里的怪事（物品移位、深夜声响、镜子里的影子）是怎么回事？你相信超自然现象吗？'
       ]
     },
     {
-      id:2, title:'第二幕：地下室',
-      intro:'异常越来越多。便签条上的陌生字迹、日记里不属于自己的内容、冰箱里奇怪的味道……你们决定，一起搜索这栋房子——尤其是那个，你们都刻意回避的地下室。',
+      id:2, title:'第二幕：密室',
+      intro:'警察的电话一直打不通，这栋公寓的信号似乎被什么东西干扰了。你们决定自己搜索现场——这是一个完全的密室，门窗从内部反锁，没有外人闯入的痕迹。陈默的尸体呈摔伤姿态，但客厅里没有任何高处可以坠落。你们需要搜索公寓的每个角落，找到线索，还原昨晚的真相。',
       duration:40,
       clues:[
-        {id:'c1', title:'便签条', location:'冰箱门上', desc:'一沓五颜六色的便签条，是7个人格的沟通工具。', content:'便签条上大部分是7个人格轮流写的日常提醒和留言。但最后几页，出现了一种陌生的字迹，工整而冰冷。最后一张写着："你们以为，只有你们7个吗？"在这行字下面，还有一行更小的字："我等了10年，终于可以永远在一起了。——宁浩"'},
-        {id:'c2', title:'7本日记', location:'卧室书架', desc:'7本不同颜色的日记本，每个人格一本。', content:'7本日记分别对应7个人格，每本都记录着各自的秘密。但仔细对比会发现，最近3个月的日记中，星期三、星期五、星期六的字迹发生了微妙的变化——虽然模仿得很像，但下笔的力度和连笔方式不同。星期日的日记最后一页写着："他在替我们写日记。他以为我们不知道。"'},
-        {id:'c3', title:'2010年旧报纸', location:'书房抽屉', desc:'一份泛黄的旧报纸，报道了一起爆炸案。', content:'报纸日期：2010年7月15日。标题：《废弃工厂爆炸，两名儿童一死一伤》。内容：M市郊区一废弃工厂发生爆炸，8岁男孩萧何当场死亡，另一名9岁男孩宁浩重伤昏迷，同案犯吴安顺（19岁，智力障碍）被警方控制。报道提到，宁浩涉嫌多起绑架杀人案，警方在其住处发现多名儿童遗骸。'},
-        {id:'c4', title:'吴安顺的档案', location:'宁浩遗物', desc:'一份精神病院的出院记录。', content:'姓名：吴安顺。年龄：29岁。智商：相当于10岁儿童。诊断：中度智力障碍，伴随暴力倾向。2010年因爆炸案昏迷，2020年苏醒。出院记录上有一行手写批注："患者声称自己有一个最好的朋友叫萧何，他说要帮朋友完成生日愿望。——2020年8月"'},
-        {id:'c5', title:'宁海川的名片', location:'玄关鞋柜', desc:'一张金色的名片，掉在鞋柜角落。', content:'名片：宁海川，M市宁海集团董事长。背面手写："我知道你还活着。我会找到你。——父亲"。名片上有淡淡的香水味，和萧何身上的味道完全不同。说明最近有陌生人来过家里。'},
-        {id:'c6', title:'吴安利的尸体', location:'客厅密室', desc:'一具开始腐烂的男性尸体，被藏在壁橱后的密室里。', content:'死者：吴安利，男，35岁，吴安顺的哥哥。死因：机械性窒息（被麻绳勒死）。死亡时间：约3个月前。现场被精心布置成密室：门窗从内部反锁，没有外人闯入痕迹。尸体口袋里有一张照片，是他和弟弟吴安顺的合影，背面写着："弟弟，我会帮你找到宁浩。"'},
-        {id:'c7', title:'违禁药品注射器', location:'卫生间垃圾桶', desc:'一支用过的注射器，里面有残留药液。', content:'注射器内残留药液经检测为"氯氮平超量制剂"——一种治疗精神分裂的违禁药品，超量使用会导致人格解离、记忆混乱，严重时人格会永久消失。注射器上有两组指纹：一组属于萧何，另一组属于死者吴安利。说明吴安利在死前给萧何注射了这种药。'},
-        {id:'c8', title:'冰箱里的秘密', location:'厨房冰箱', desc:'冰箱最底层，有一个用黑色塑料袋包裹的不明物体。', content:'打开黑色塑料袋，里面是一具被分割的男性尸体的部分遗骸，经过冷冻处理。尸体的面部已经模糊，但从衣物和体型判断，是一个年轻男性。冰箱温度被调到了最低，似乎是为了长期保存。冰箱门上贴着一张便签条，是"星期一"的字迹："萧何，你永远不会离开我了。"'},
-        {id:'c9', title:'宁浩的童年照片', location:'地下室铁盒', desc:'几张令人毛骨悚然的旧照片。', content:'照片1：一个中年男人上吊自杀的现场。照片2：同一具尸体，被穿上了孕妇装，肚子被剖开，一个男孩从肚子里钻出来，对着镜头笑。照片背面写着："爸爸，这样我就是你亲生的了吧？——宁浩，7岁"。照片3：宁浩和萧何的合影，宁浩紧紧攥着萧何的手，萧何的表情僵硬而恐惧。'},
-        {id:'c10', title:'生日愿望清单', location:'客厅茶几', desc:'一张写满字的纸，是2020年萧何生日时写的。', content:'纸上是6个人格的生日愿望（星期一没有写）：星期二——希望能有一个正常的家庭；星期三——希望办一场个人画展；星期四——希望能保护好大家；星期五——希望吃遍全世界的美食；星期六——希望谈一场不分手的恋爱；星期日——希望能安静地离开。纸的最下面，是"星期一"的字迹："你们的愿望，我都会帮你们实现。你们永远都是我最好的朋友。——宁浩"'}
+        {id:'c1', title:'陈默的尸体', location:'客厅中央', desc:'一具中年男性尸体，呈不自然的蜷缩姿态，全身多处骨折。', content:'死者陈默，男，45岁，1204室房东。死因为高坠导致的多发性骨折与内脏破裂，但奇怪的是，客厅地面没有任何血迹喷溅，尸体周围也没有坠落时应有的冲击痕迹。法医（江驰初步判断）认为，死者的骨折形态符合从至少五层楼高度坠落，但他确实死在这个一楼层高的客厅里。死者指甲缝里有微量皮肤组织和血迹，但不属于死者本人。死者面部表情不是恐惧，而是一种——惊讶，像是看到了什么难以置信的东西。'},
+        {id:'c2', title:'反锁的门窗', location:'客厅门窗', desc:'所有门窗都从内部反锁，没有撬动痕迹。', content:'客厅的窗户是老式推拉窗，插销从内部插上，已经生锈，近期没有被拨动过的痕迹。入户门是防盗门，防盗链从内部挂上，门锁完好。四个卧室的门都没有锁。厨房和卫生间的窗户也都从内部反锁。这意味着，从陈默死亡到你们发现尸体的这段时间里，没有任何人进出过1204室。这是一个完美的物理密室——除非，凶手从来就没有"离开"过。'},
+        {id:'c3', title:'苏晚的画', location:'苏晚房间画架后', desc:'一幅苏晚不记得画过的画，画风阴暗。', content:'画上是一个小女孩站在阳台上，背对着观众，旁边站着一个模糊的男人身影。男人的手搭在小女孩的肩膀上。画的右下角有一个签名，不是苏晚的字迹——"陈默"。画的背面用铅笔写着一行小字："她一直在等你，你为什么不来看她？"经过苏晚辨认，画中小女孩穿的衣服，是她妹妹苏晴坠楼那天穿的衣服。'},
+        {id:'c4', title:'陆恺的旧档案', location:'陆恺房间书桌抽屉', desc:'一份这栋公寓的历史档案，记录了多起坠楼事件。', content:'档案显示，这栋公寓建成于1998年，从2003年开始，1204室先后发生过7起坠楼事件，死者全部为租客，警方全部判定为自杀或意外。最近一起是五年前，死者许梦瑶，女，23岁，从1204室客厅窗户坠下。档案的最后一页，是一张建筑图纸，标注着1204室客厅的位置有一个"地磁异常点"——图纸是上世纪90年代地质勘探时绘制的。'},
+        {id:'c5', title:'江驰的急救记录', location:'江驰房间行李箱', desc:'一份被藏起来的急救记录复印件。', content:'记录日期是一年前，患者陈建国，男，48岁，心脏骤停。记录上写着"到达时已无生命体征"，但记录的边角有被涂改的痕迹——原本的记录似乎是"到达时仍有微弱搏动"。记录的主治医师签名是江驰。在记录的背面，有一行手写的字，不是江驰的字迹："我爸爸本来可以活的。你欠我一条命。——陈默"'},
+        {id:'c6', title:'许昭的铁盒', location:'许昭房间地板下', desc:'一个生锈的铁盒，里面装满了调查资料。', content:'铁盒里有：五年前许梦瑶坠楼案的全部新闻剪报、尸检报告复印件（显示死者死前有明显的意识混乱和瞳孔散大症状，不符合正常自杀特征）、陈默的个人背景调查（陈默的父亲陈建国一年前死于急救事故，母亲在他十岁时跳楼自杀）、以及一本日记。日记的最后一页日期是昨天晚上，字迹潦草："他今晚要完成转移。我在他进入夹缝的瞬间，把他推了下去。"'},
+        {id:'c7', title:'陈默的卧室', location:'陈默房间（锁着，需撬开）', desc:'房东陈默的私人空间，布置得异常诡异。', content:'陈默的房间里没有床，只有一张躺椅和一面巨大的镜子。墙上贴满了四名租客的照片，每张照片旁边都写着详细的个人信息和"心理评估"：苏晚——"创伤后应激障碍，愧疚感强烈，最优容器"；陆恺——"负罪感强，逻辑清晰，备选容器"；江驰——"职业创伤，情感压抑，备选容器"；许昭——"身份存疑，警惕"。书桌上有一台老式录音机，按下播放键，里面是四个租客说梦话的录音——包括你们不记得自己说过的话。'},
+        {id:'c8', title:'客厅的窗户', location:'客厅窗户', desc:'一扇普通的老式推拉窗，但窗台有异常痕迹。', content:'窗台上有两个脚印，一个是陈默的（42码皮鞋），另一个是赤脚的、尺码较小（约38码）。窗户插销从内部插上，但插销上有新鲜的指纹——属于许昭。窗外是空调外机平台，没有攀爬痕迹。更奇怪的是，窗户玻璃上有一个模糊的手印，像是有人从玻璃内侧按上去的，但手印的位置在窗户最高处，正常人站在地上根本够不到。'},
+        {id:'c9', title:'公寓的电表', location:'玄关配电箱', desc:'一个运行异常的智能电表。', content:'电表显示，1204室的用电量在过去一个月里暴增了三倍，但你们四个人的用电习惯没有变化。电表的进线端有一个额外的装置，像是某种信号发射器。陆恺辨认后认为，这是一个简易的电磁脉冲发生器，会持续释放低频电磁波——这种频率的电磁波长期作用于人体，会导致幻觉、记忆混乱和认知扭曲。装置的定时器设定在每天凌晨3点到4点自动启动。'},
+        {id:'c10', title:'镜子里的字', location:'卫生间镜子', desc:'一面普通的镜子，但用手擦拭后会显现字迹。', content:'用湿毛巾擦拭镜子表面，会浮现出一行用手指写的字，像是写在镜子背面又透过来的："你们都杀过人。"字迹出现后约30秒会自动消失。四个人轮流看过后，每个人看到的字都不一样——苏晚看到的是"你推了她"，陆恺看到的是"你删了日志"，江驰看到的是"你分了心"，许昭看到的是"你推了他"。这面镜子似乎能反射出每个人内心最深的秘密。'}
       ]
     },
     {
-      id:3, title:'第三幕：日记',
-      intro:'深夜了。你们各自回到房间，但没有人能睡着。7本日记摊开在桌上，每个人都有话想说，但有些话，不适合在便签条上公开说。有些秘密，只能两个人分享。',
+      id:3, title:'第三幕：裂隙',
+      intro:'深夜了。警察还是没有来，公寓里的信号越来越差，你们甚至无法上网。搜索到的线索指向了一个令人不安的方向——这栋公寓有问题，陈默有问题，你们每个人的过去也都有问题。现在，是时候说一些不能在公开场合说的话了。有些秘密，只能两个人分享；有些真相，需要独自面对。',
       duration:40,
       hiddenClues:[
-        {id:'h1', title:'星期一的记忆空白', target:'mon', content:'你翻遍了所有的便签条和日记，发现一个可怕的事实：关于"星期一"的记录，最早只能追溯到2010年8月——也就是爆炸案之后。2010年8月之前，没有任何星期一写的便签条或日记。你开始恐慌：2010年7月的爆炸中，死的那个8岁男孩，真的是别人吗？还是说……死的就是星期一？而你，又是谁？你想起了便签条上宁浩的字迹，想起了冰箱里的尸体，想起了星期日说的"你不是萧何"。你终于意识到：你不是星期一，你是宁浩。真正的星期一在2010年就死了，是你取代了他的位置，照顾了其他6个人格10年。'},
-        {id:'h2', title:'星期二的模仿者', target:'tue', content:'你仔细对比了近3个月的便签条字迹，发现了一个惊人的事实：星期三、星期五、星期六的便签条，都是同一个人模仿的——那个人的笔法和"星期一"完全一致。你还发现，这3个人格最近3个月的"出现时间"越来越短，有时候整天都不出现。你终于明白了：违禁药导致他们的人格正在消失，而"星期一"在替他们生活、替他们写便签、替他们写日记。现在还在正常出现的，只有你、星期四和星期日。下一个消失的，会是谁？'},
-        {id:'h3', title:'星期三的地下室记忆', target:'wed', content:'你在画室里找到了那幅"孕妇装尸体"的画，你终于完整地想起了7岁时的事。宁浩把你关在地下室，他给你看了他父亲的尸体——那具穿着孕妇装、肚子被剖开的尸体。宁浩说："我爸爸不要我了，我就自己钻进他肚子里，这样我就是他亲生的了。"然后他看着你说："萧何，你愿意做我的朋友吗？只要你答应，我就不杀你。"你答应了。在地下室的3年里，他是你唯一的陪伴。你对他的感情，比任何人都复杂。'},
-        {id:'h4', title:'星期四的杀人记忆', target:'thu', content:'你终于完整地想起了3个月前的那天。吴安利闯进了家里，他说他是吴安顺的哥哥，他受宁海川指使，要找宁浩的下落。他把你绑起来，给你注射了一针药，然后开始审问你。你在愤怒中挣脱了绳索，用麻绳勒死了他。但你也因为药物作用失去了意识。等你醒来时，"星期一"已经把现场清理成了密室，他对你说："忘了吧，我来处理。"你现在才明白：星期一为什么要帮你？因为他就是宁浩，吴安利要找的人就是他。你杀吴安利，其实是在保护他。'},
-        {id:'h5', title:'星期五的消失恐惧', target:'fri', content:'你在星期二的隐藏文件里看到了那份医疗报告：违禁药会导致人格永久消失。你算了一下时间：星期三是第一个消失的（2个月前），然后是星期五（1个月前）——等等，星期五？那不就是你吗？你突然发现，你对上个月的记忆几乎是空白的。你以为是自己睡过头了，但其实……你已经"消失"过一次了。现在的你，是"星期一"替你写了日记、替你生活了一个月后，你才短暂地醒过来。你知道，你很快就会再次消失，而且再也不会醒来。'},
-        {id:'h6', title:'星期六的真相', target:'sat', content:'你终于认出了合影里的男人——他就是宁浩。你还在宁浩的手机里看到了聊天记录，完整地还原了真相：2010年爆炸后，宁浩假死，取代了死去的星期一。2020年萧何生日，他看到了你们6个人的愿望，于是找到昏迷醒来的吴安顺，帮你们一一实现了愿望（星期二的"家庭"是宁浩伪造的家书；星期三的画展是宁浩偷偷安排的；星期四的"保护"是宁浩帮他处理了吴安利；星期五的美食是宁浩每天做的；星期六的恋爱是宁浩假装的）。然后他逼吴安顺去自首，承担所有罪名。他做这一切，只是因为他说："你们是我最好的朋友。"'},
-        {id:'h7', title:'星期日的决定', target:'sun', content:'你知道全部真相，也知道自己的选择。违禁药正在侵蚀你们的人格，星期三、星期五已经消失了，下一个就是你。你不想像他们一样，被宁浩代替、被他写假日记、像傀儡一样"活着"。你已经在日记里写好了遗书，你选择用割腕的方式，主动结束这一切。你知道，你的死会让宁浩崩溃——他无法接受"萧何"的离开。但你也知道，只有这样，才能让真相大白，才能让宁浩面对现实：萧何已经死了，他永远不可能真正"和萧何在一起"。你在便签条上留下了最后一句话："宁浩，放手吧。"'}
+        {id:'h1', title:'苏晚的记忆碎片', target:'su', content:'你在自己的画板背面发现了一叠画纸，是你最近一个月画的，但你完全不记得。画上的内容越来越诡异：第一幅是妹妹站在阳台；第二幅是妹妹身后多了一个男人的影子；第三幅是男人推着妹妹的背；第四幅——妹妹的脸变成了你的脸。最后一幅画的是你自己站在1204室的窗台上，身后站着陈默，他的手搭在你的肩膀上，嘴型像是在说"跳下去"。你终于想起了一些被遗忘的片段：最近半个月，你有好几次在凌晨3点多醒来，发现自己站在窗台上。你以为是梦游，但其实是陈默在用那台电磁装置操控你的意识，他在引导你自杀——就像他对你妹妹做的那样。不，等一下——你妹妹死的时候，陈默不在场啊。除非……你妹妹的死，也和这栋公寓有关？'},
+        {id:'h2', title:'陆恺的发现', target:'lu', content:'你破解了陈默电脑的密码（密码是"chenmo1979"——他的出生年份）。电脑里有一个名为"容器计划"的文件夹，详细记录了陈默的整个计划：他通过电磁装置放大租客的负面情绪，逐步侵蚀他们的意识，最终选择一个"最优容器"，将自己的意识完全转移过去，实现"永生"。文件夹里还有一份"意识转移操作手册"，是陈默自己写的——他声称自己从十年前开始研究这个，已经成功转移过一次（从他原本的身体转移到现在的身体）。最让你震惊的是，操作手册里写着："转移过程中，施术者会进入意识夹缝，此时肉体最为脆弱，若受到强烈的意识冲击，会导致意识撕裂而死亡。"你还发现，陈默原定的转移时间，就是昨天凌晨3点到4点。'},
+        {id:'h3', title:'江驰的真相', target:'jiang', content:'你在陈默的录音机里听到了一段你完全不记得的对话。录音里，陈默对你说："江驰，你知道吗？我爸爸临死前，一直喊着你的名字。他说，那个医生只要再努力一下，他就能活下来。"然后是你的声音——但语气完全不像你："他本来就该死。他那种人，活着也是浪费资源。"你惊恐地意识到，这是你被电磁装置操控时说的话。陈默不仅在监控你，他还在操控你的意识，放大你内心的冷漠和愧疚，让你产生自我毁灭的冲动。录音机最后还有一段陈默的独白："江驰的愧疚感不够纯粹，他更多的是逃避。苏晚的愧疚感最强烈，她是最佳选择。许昭……许昭是个变数，他好像知道什么。"'},
+        {id:'h4', title:'许昭的完整记忆', target:'xu', content:'你找到了触发记忆的方法——当你把手放在客厅窗户的玻璃上时，你能"看到"昨晚发生的事。凌晨3点15分，电磁装置启动，公寓里的空气开始扭曲。陈默站在客厅中央，闭上眼睛，他的身体开始变得半透明——他进入了意识夹缝，正在进行转移。你从房间里走出来，你不知道自己是怎么做到的，但你能"感觉"到那股力量。你走到他面前，用手按住了他的额头——不是物理上的接触，而是意识上的。你把五年来对妻子的思念、对陈默的仇恨、对这栋公寓的愤怒，全部灌注进去。陈默的眼睛猛地睁开，他的嘴型在说"不可能"。然后他的身体像被一只无形的手推了出去，重重摔在地上。你杀了他。但你也付出了代价——公寓的力量反噬了你的记忆，你不记得了。现在，你想起来了。你是凶手。但你也是唯一一个，阻止了他的人。'},
+        {id:'h5', title:'苏晚与陆恺的交集', target:'su', content:'你在陆恺的电脑里（他不在房间时你偷偷看了）发现了一个令你震惊的事实：林小语——那个因为陆恺的APP漏洞被网暴自杀的17岁女孩——是你妹妹苏晴的同班同学，也是最好的朋友。苏晴坠楼那天，就是因为林小语在学校被网暴，苏晴想安慰她，结果两人发生了争执，苏晴情绪激动地跑回家，然后就……你一直以为是自己的疏忽害死了妹妹，但如果林小语没有被网暴，妹妹就不会情绪失控，就不会跑回家，就不会爬上阳台。陆恺的APP漏洞，间接害死了你妹妹。而现在，你们住在同一个公寓里，被同一个人操控着。'},
+        {id:'h6', title:'江驰与许昭的联系', target:'jiang', content:'你在许昭的铁盒里看到了许梦瑶的尸检报告，你认出了尸检法医的签名——那是你急救中心的同事。你想起了一年前的事：许梦瑶坠楼后被送到急救中心，是你接的诊。她当时还有微弱的生命体征，但你看了一眼她的伤势，觉得"救不活了"，就放弃了抢救。你在记录上写了"到达时已死亡"。现在你才知道，她是许昭的妻子。许昭调查了五年，他可能也查到了——你本来可以救她，但你放弃了。你不仅间接害死了陈默的父亲，你还间接害死了许昭的妻子。这栋公寓里的每个人，都欠着别人的命。'},
+        {id:'h7', title:'陈默的遗书', target:'xu', content:'你在陈默的躺椅下面找到了一个信封，上面写着"给接替我的人"。信是陈默写的："当你读到这封信时，我应该已经死了，或者已经成功转移了。这栋公寓的力量不会消失，它需要一个新的"守门人"。如果你杀了我，那么你就是新的守门人——你会继承我的能力，也会继承我的诅咒。你会开始需要吞噬别人的意识来维持存在，你会变成下一个我。许昭，我知道你是谁。我故意让你查到那些线索，故意让你有机会杀我。因为我累了，我想结束这一切，但我自己做不到——守门人不能自杀。所以我需要你。谢谢你帮我解脱。现在，轮到你了。"你拿着信，手在发抖。你杀了他，但你也变成了他。'}
       ],
       pmPairs:[
-        ['mon','sun','星期日想告诉星期一真相，但又怕他崩溃'],
-        ['wed','fri','他们都记得7岁时的地下室，可以互相确认记忆'],
-        ['tue','thu','违禁药和杀人事件，可能有关联'],
-        ['sat','mon','酒吧合影的疑问，星期一到底是谁'],
-        ['thu','sun','星期四想知道星期日帮他处理尸体的真正原因'],
-        ['fri','tue','人格消失的恐惧，星期五需要星期二的帮助'],
-        ['wed','mon','星期三想确认，星期一是不是宁浩']
+        ['su','lu','苏晚的妹妹和陆恺的APP漏洞受害者是同学，他们的过去有交集'],
+        ['jiang','xu','江驰曾放弃抢救许昭的妻子，两人之间有未说破的恩怨'],
+        ['su','xu','苏晚的幻象和许昭的调查，可能指向同一个真相'],
+        ['lu','jiang','陆恺的监控发现和江驰的医学知识，可以一起分析电磁装置'],
+        ['xu','lu','许昭知道公寓的秘密，陆恺有技术能力，他们可以合作验证'],
+        ['su','jiang','苏晚的幻象症状和江驰的医学判断，可能有关联'],
+        ['lu','xu','陆恺的旧档案和许昭的调查资料，可以互相补充']
       ]
     },
     {
-      id:4, title:'第四幕：我是谁',
-      intro:'天快亮了。你们再次聚集在客厅，7本日记摊开在桌上，便签条贴满了冰箱门。所有的线索都指向了一个可怕的真相——关于"星期一"，关于宁浩，关于你们每个人。是时候，说出一切了。',
+      id:4, title:'第四幕：人类一败涂地',
+      intro:'天快亮了，但窗外还是一片漆黑——这栋公寓的时间，似乎停止了。所有的线索都指向了一个令人绝望的真相：陈默是意识寄生体，他利用这栋公寓的力量操控了你们所有人，而他的死，是你们之中某个人造成的。更可怕的是，陈默的遗书暗示——杀了他的人，会变成下一个他。现在，你们需要做出最终的判断。谁是凶手？而你们，又该如何逃离这栋公寓？',
       duration:40,
-      finalQuestion:'现在的"星期一"，到底是萧何还是宁浩？7岁时的绑架案和2010年的爆炸，真相是什么？3个月前吴安利的死，谁应该负责？你们7个人格，到底该何去何从？',
-      voteQuestion:'你认为，谁应该为这一切悲剧负最大责任？'
+      finalQuestion:'谁是杀害陈默的凶手？这栋公寓的"意识裂隙"到底是什么？陈默的死，是结束，还是新的开始？你们四个人，能活着离开1204室吗？',
+      voteQuestion:'你认为，谁是杀害陈默的真凶？'
     }
   ],
   endings:{
     truth:{
-      title:'真相结局：放手',
-      text:'当所有真相被揭开，客厅里一片死寂。\n\n星期一——或者说，宁浩——终于卸下了伪装。他看着眼前的人，有他照顾了10年的"家人"，有他最想成为的"朋友"。\n\n"我以为我取代了星期一，就能永远和萧何在一起。"他的声音在发抖，"我帮你们实现愿望，替消失的人格写日记，我以为这样就能留住你们。"\n\n星期二拿出了那份医疗报告，星期三拿出了那幅画，星期四承认了杀人，星期五哭着说自己快要消失了，星期六拿出了聊天记录，星期日拿出了遗书。\n\n"宁浩，"星期日说，"萧何已经死了。2010年就死了。你照顾的我们，只是萧何留下的碎片。你不能永远活在梦里。"\n\n宁浩崩溃大哭。他终于承认，他做的一切，只是因为他太孤独了——他从小就没有朋友，他以为只要把萧何"留住"，就不会再孤单。\n\n在其他人格的劝说下，宁浩终于选择了放手。他拨打了110，自首了所有罪行。\n\n救护车来的时候，星期日已经因为割腕失血过多，永远地闭上了眼睛。他的最后一句话是："宁浩，下辈子，做个普通人吧。"\n\n冰箱里的萧何遗骸，被好好安葬了。\n\n宁浩在监狱里，开始写一本新的日记。日记的第一页写着：\n\n"我叫宁浩。我终于，做回了我自己。"\n\n——精分日记，到此为止。'
+      title:'真相结局：破晓',
+      text:'当所有真相被揭开，1204室里一片死寂。\n\n许昭——或者说许峥——放下了那封信，他的眼神从迷茫变得坚定。\n\n"是我杀了陈默。"他说，"他操控了我妻子，让她从窗户跳了下去。我查了五年，就是为了今天。"\n\n苏晚哭了，她终于知道妹妹的死不是单纯的意外——林小语的网暴、陆恺的APP漏洞、她自己的疏忽，所有的偶然交织在一起，酿成了悲剧。\n\n陆恺低下了头，他删除的那行代码，害死了一个17岁的女孩，也间接害死了苏晚的妹妹。\n\n江驰沉默了很久，然后说："我放弃了抢救你的妻子。对不起。"\n\n许昭看着他，没有说话。\n\n窗外的黑暗开始消退，第一缕晨光透过窗户照进来。电磁装置在陆恺的操作下被关闭了，公寓里那种压抑的氛围逐渐消散。\n\n"陈默的遗书说，杀了他的人会变成下一个守门人。"许昭说，"但我不信。这栋公寓的力量来自人的愧疚和恐惧，只要我们不再被过去困住，它就控制不了我们。"\n\n他走到窗前，打开了窗户。新鲜的空气涌进来，带着清晨的味道。\n\n警察终于来了——信号恢复了。\n\n许昭向警方坦白了一切，包括五年前妻子的死，包括他如何杀死陈默。鉴于陈默的特殊情况和大量证据，警方以"防卫过当"和"过失致人死亡"对许昭提起诉讼。\n\n苏晚、陆恺、江驰作为证人出庭。他们在法庭上公开了自己的秘密——苏晚的疏忽、陆恺的漏洞、江驰的放弃。他们不再逃避。\n\n一年后。\n\n苏晚举办了一场画展，主题是"坠落与重生"。画展的最后一幅画，是四个年轻人站在阳光下，背后是一栋正在被拆除的旧公寓。\n\n陆恺公开了APP的漏洞，成立了一个网络安全公益组织，专门防止类似的网暴事件。\n\n江驰调岗到了急救培训部门，他把自己的失误写成了案例，培训每一个新的急救人员——永远不要放弃任何一个生命。\n\n许昭因过失致人死亡被判三年，缓刑五年。他在缓刑期间考上了心理学研究生，专门研究创伤后应激障碍。\n\n那栋公寓被拆除了，建成了一个社区公园。\n\n人类会一败涂地吗？\n\n会的。但人类也会站起来。\n\n——只要还有人愿意面对真相。'
     },
     curse:{
-      title:'诅咒结局：永远在一起',
-      text:'你们互相指责，互相猜忌，没有人愿意接受真相。\n\n星期一——宁浩——突然笑了起来。那笑声，和7岁时地下室里的笑声一模一样。\n\n"你们以为，我是来求你们接受的？"他的眼神变了，不再温和，而是冰冷和偏执，"我等了10年，不是为了被你们审判。我是为了——永远和萧何在一起。"\n\n他拿出了那瓶违禁药，开始疯狂地注射。星期二发现自己动不了了，星期三发现自己的画在消失，星期四发现自己的愤怒在被抽走，星期五发现自己的味觉在退化，星期六发现自己的记忆在模糊……\n\n"这具身体，本来就是我的。"宁浩的声音在每个人的脑海里响起，"萧何7岁时就死了，是我，在地下室里，创造了你们。你们都是我的孩子。现在，该回家了。"\n\n当一切归于平静，客厅里只剩下一个人。他对着镜子笑了，那是宁浩的笑。\n\n他打开冰箱，看着里面的遗骸，温柔地说："萧何，我们终于，永远在一起了。"\n\n日记的最后一页，只有一种字迹：\n\n"从此以后，只有我和萧何。再也不会有人分开我们。"\n\n——精分日记，永不结束。'
+      title:'沉沦结局：新的守门人',
+      text:'你们互相指责，互相猜忌，没有人愿意承认自己的过去。\n\n苏晚说妹妹的死是意外，陆恺说APP漏洞和他无关，江驰说急救记录没有问题，许昭说他什么都不记得。\n\n就在这时，客厅的灯突然灭了。\n\n黑暗中，一个声音响起——是陈默的声音，但他的嘴没有动，因为他已经死了。声音是从四面八方传来的，从墙壁里，从地板下，从每个人的脑海里。\n\n"你们以为，我死了就结束了？"陈默的声音在笑，"这栋公寓需要一个守门人。我选了你们四个，就是因为你们每个人都背负着罪。愧疚感是最好的养料，恐惧是最牢的枷锁。"\n\n"许昭，你杀了我，但你也继承了我。从今天起，你就是新的守门人。"\n\n许昭的眼睛开始发光——不是真的光，是那种空气扭曲的感觉。他的表情变了，不再是迷茫和痛苦，而是一种冰冷的、平静的微笑。\n\n"不——"江驰想冲过去，但他的腿动不了。\n\n电磁装置自动启动了，频率比之前更强。你们感到意识开始模糊，记忆开始混乱。\n\n苏晚看到妹妹站在阳台上，对她招手；陆恺看到林小语的遗书在眼前飘动；江驰看到陈建国的尸体在急救台上；而许昭——许昭看到了他的妻子，但她的脸变成了陈默的脸。\n\n"欢迎来到1204室。"许昭——或者说，新的陈默——说，"新房客很快就会来的。"\n\n灯亮了。\n\n陈默的尸体不见了，客厅干干净净，像是从来没有人死过。\n\n你们四个人坐在沙发上，眼神空洞。你们不记得刚才发生了什么，你们甚至不记得自己为什么在这里。\n\n门口传来敲门声。\n\n"请问，这里是1204室吗？我是来看房的。"一个年轻的声音。\n\n许昭站起来，走到门口，打开门，露出一个温和的微笑。\n\n"是的，请进。我是房东，我叫许昭。"\n\n——人类一败涂地。\n\n而游戏，永不结束。'
     },
     redeem:{
-      title:'救赎结局：新的开始',
-      text:'星期日站了出来，他割腕的手还在流血，但他的眼神很平静。\n\n"我知道我快死了。"他说，"但在死之前，我想做最后一件事。"\n\n他转向宁浩——星期一："宁浩，你7岁时钻进父亲的肚子，是因为你想被爱。2010年你取代星期一，是因为你害怕孤单。你做的一切，都是因为你太想有一个朋友了。"\n\n宁浩愣住了，眼泪流了下来。从来没有人这样理解过他。\n\n"但是，"星期日继续说，"真正的朋友，不是占有，是放手。萧何已经死了，你不能用他的身体活一辈子。你值得拥有属于你自己的人生。"\n\n在星期日的劝说下，宁浩终于做出了决定。他拨打了120救了星期日，然后拨打了110自首。\n\n法庭上，宁浩交代了所有罪行。考虑到他的精神状态和成长经历，他被判处无期徒刑，在精神病院接受治疗。\n\n萧何剩余的人格（星期二、星期三、星期四、星期六）在医生的帮助下，开始了融合治疗。他们决定，不再逃避过去，而是带着萧何的记忆，好好活下去。\n\n三年后，宁浩在精神病院里收到了一封信。信是星期二写的：\n\n"宁浩，我们融合成了一个新的人格。他叫「萧浩」——一半是萧何，一半是你。他说，他想等你出来，和你做真正的朋友。\n\n对了，他也喜欢画画，也喜欢吃红烧肉。\n\n等你。"\n\n宁浩看着信，哭了很久，然后笑了。\n\n日记的最后一页，是两种字迹写的同一句话：\n\n"我们都会好好的。"\n\n——精分日记，新的开始。'
+      title:'救赎结局：意识崩塌',
+      text:'就在所有人都陷入绝望的时候，苏晚站了出来。\n\n她的手里拿着那幅画——画着妹妹和陈默的那幅。她把画撕成了碎片。\n\n"我妹妹的死，是我的错。"她说，声音在发抖但很坚定，"我一直逃避，一直自责，但我从没有真正面对过。陈默就是利用了我的愧疚，才控制了我。"\n\n她转向陆恺："你的APP漏洞间接害死了我妹妹，但我不怪你了。因为我们都被过去困住了。"\n\n陆恺愣住了，然后眼泪流了下来。他拿出电脑，当着所有人的面，删除了那个隐藏的后门程序，然后拨通了报警电话——他要自首，他要为林小语的死负责。\n\n江驰也拿出了那份被篡改的急救记录："我也有错。我放弃了许昭的妻子，我篡改了记录。我应该被吊销执照。"\n\n许昭看着他们，然后看了看手里陈默的遗书。他把信放在地上，用打火机点燃了。\n\n"陈默说，杀了他的人会变成下一个守门人。"许昭说，"但他错了。守门人的力量来自愧疚和恐惧，当我们不再逃避、不再恐惧，这栋公寓就什么都不是。"\n\n他走到电磁装置前，一把扯断了电线。\n\n公寓开始震动——不是物理上的震动，是意识层面的。墙壁上的照片开始褪色，录音机里的声音变得扭曲，镜子上的字消失了。那股压抑了二十年的力量，正在崩塌。\n\n"这栋公寓建在地磁异常点上，但真正的力量不是地磁，是人的负面情绪。"陆恺说，"当我们放下愧疚，它就失去了养料。"\n\n震动持续了大约十分钟，然后一切归于平静。\n\n窗外，天亮了。\n\n你们四个人走出1204室，走出这栋公寓，走进了阳光里。\n\n没有人报警说陈默死了——因为当你们回头看时，1204室的门开着，里面空空如也，陈默的尸体不见了。也许他从来就没有真正存在过，也许他只是这栋公寓怨念的化身。\n\n但你们的罪是真实的，你们的愧疚是真实的，你们的救赎也是真实的。\n\n三个月后，你们四个人约在那栋公寓对面的咖啡馆见面。公寓已经被查封，准备拆除。\n\n"我明天去自首。"陆恺说。\n\n"我也是。"江驰说。\n\n苏晚笑了笑："我打算把妹妹的画整理出来，办一个画展。不是为了纪念痛苦，是为了告别。"\n\n许昭看着对面的公寓，轻声说："我妻子应该也希望我好好活下去。"\n\n人类会一败涂地吗？\n\n会。但只要还有人愿意伸出手，就不会一直躺在地上。\n\n——人类一败涂地，但人类，也会互相搀扶。'
     }
   },
   review:{
-    truth:'宁浩的悲剧，始于一个极度缺爱的童年。7岁时，他在父母争吵中得知自己并非父亲亲生，随后目睹父亲上吊自杀。他无法接受这个事实，竟给父亲尸体穿上孕妇装、剖开肚子钻了进去，幻想这样就能成为父亲的亲生儿子。\n\n后来他被亲生父亲宁海川（M市首富）接走，但宁浩从不承认这个父亲，因为他觉得"只有自己选择的家人，才是真正的家人"。\n\n宁浩患有严重的交友障碍，2009年遇到智商只有十岁的吴安顺后，两人策划了多起绑架杀人案——那些被绑架的孩子都因为"不愿意和宁浩做朋友"而被杀害。\n\n2010年，宁浩遇到了精神分裂的萧何。萧何因为答应了"做朋友"而没有被杀。宁浩认为自己终于交到了真正的朋友，于是在吴安顺配合下制造爆炸假死。爆炸中，萧何的主人格"星期一"身亡，宁浩则取代了他的位置，以"星期一"的身份照顾其他6个人格长达10年。\n\n2020年萧何生日，6个人格许下不同愿望，宁浩找到昏迷醒来的吴安顺帮他们一一实现，随后逼吴安顺自首，承担所有罪名。\n\n宁海川因未找到宁浩尸体，怀疑儿子还活着，收买了吴安顺的哥哥吴安利。吴安利审问了萧何的7个人格，宁浩为保护真相（借星期四的手）勒死了吴安利，却被注射了治疗精神分裂的违禁品陷入昏迷。醒来后宁浩将现场制造成密室，帮萧何洗脱嫌疑。\n\n但违禁品导致萧何的人格逐渐消失，每消失一个，宁浩就多扮演一个、替他们写日记，最后只剩下患抑郁症的星期日。星期日得知真相后割腕自杀，宁浩无法接受，偷走萧何的尸体放进冰箱，幻想萧何永远陪在他身边。',
+    truth:'《人类一败涂地》的核心设定是"意识寄生"与"愧疚牢笼"。房东陈默并非普通人类，而是一个在这栋公寓里生活了二十年的意识寄生体。这栋公寓建在地磁异常点上，低频电磁波会放大人的负面情绪，陈默利用这一特性，通过诱导租客产生强烈的愧疚和恐惧，吞噬他们的意识碎片来维持自身存在。\n\n陈默的背景极为悲惨：母亲在他十岁时跳楼自杀，父亲一年前因急救失误去世。他在长期的痛苦和孤独中，发现了公寓的秘密，开始研究意识转移。他声称自己已经成功转移过一次身体，现在的"陈默"并非他原本的身体。\n\n四名租客都是陈默精心挑选的"猎物"——他们都背负着不可告人的愧疚：苏晚因疏忽导致妹妹坠楼；陆恺的APP漏洞间接导致少女自杀且隐瞒真相；江驰因分心放弃抢救导致病人死亡并篡改记录；许昭（真名许峥）的妻子五年前在这栋公寓被陈默操控坠楼，他化名回来调查复仇。\n\n陈默的计划是：通过电磁装置持续放大四人的负面情绪，最终选择愧疚感最强的苏晚作为"最优容器"，在凌晨3点到4点的意识夹缝中完成意识转移，从而实现"永生"。但许昭发现了他的计划，在转移过程中——也就是陈默最虚弱的时刻——利用公寓的意识力量对其发动冲击，导致陈默意识撕裂而死。陈默的肉体在现实中呈现高坠摔伤姿态，而物理空间上门窗反锁，形成了无法用常理解释的密室。\n\n但陈默在死前留下了后手：他的遗书声称，杀了他的人会成为新的守门人，继承他的能力和诅咒。这是真是假，取决于玩家的选择——如果玩家们互相猜忌、逃避真相，公寓的力量就会继续存在，许昭会变成下一个陈默；如果玩家们面对真相、放下愧疚，公寓的力量就会崩塌，所有人都能获得救赎。',
     characters:{
-      mon:'星期一（宁浩）：表面上是温和的主人格，实际上是宁浩的意识。2010年爆炸后取代了死去的真正星期一，照顾其他6个人格10年。他是悲剧的核心，既是加害者（绑架、杀人、取代人格），也是最孤独的受害者（一生缺爱，只想有一个朋友）。',
-      tue:'星期二：理性的管理者，发现了异常转账和人格模仿的痕迹。他代表了萧何的"理性"一面，是推动真相揭露的关键。',
-      wed:'星期三：敏感的艺术家，用画笔记录了被压抑的童年创伤。他的画是连接过去和现在的桥梁，他代表了萧何的"感性"一面。',
-      thu:'星期四：暴躁的保护者，3个月前勒死了吴安利（被宁浩利用）。他是暴力和保护的矛盾体，代表了萧何的"愤怒"一面。',
-      fri:'星期五：胆小的吃货，味觉最灵敏，第一个发现自己被"代替"。他代表了萧何的"恐惧"和"脆弱"一面，也是人格消失的受害者。',
-      sat:'星期六：享乐的社交者，发现了宁浩和"星期一"的联系。他代表了萧何的"逃避"和"渴望连接"一面。',
-      sun:'星期日：抑郁的守秘者，知道全部真相，最终选择割腕自杀。他是最"老"的人格，承担了所有秘密，代表了萧何的"智慧"和"绝望"一面。他的死，是整个悲剧的高潮。'
+      su:'苏晚：24岁，自由插画师，敏感内向。三年前因疏忽导致妹妹苏晴坠楼身亡，一直活在强烈的自责中。她是陈默认定的"最优容器"，因为她的愧疚感最纯粹、最强烈。她的幻象（看到妹妹）是陈默通过电磁装置操控的结果。她的角色弧光是从逃避到面对，最终放下愧疚。',
+      lu:'陆恺：27岁，程序员，理性冷静。两年前开发的APP因算法漏洞导致17岁少女林小语被网暴自杀，他隐瞒了漏洞并删除了日志。他是四个人中唯一不相信超自然的人，也是唯一能从技术层面解释公寓异常的人。他的角色弧光是从理性逃避到承担责任。值得注意的是，林小语是苏晚妹妹的同班同学，两人的悲剧有间接联系。',
+      jiang:'江驰：26岁，急救医护，沉稳冷漠。一年前因接前女友电话分心，放弃抢救导致病人陈建国（陈默的父亲）死亡，并篡改了急救记录。他还是五年前许昭妻子许梦瑶坠楼后的接诊医生，当时他也放弃了抢救。他是四个人中罪孽最重的——两条人命都与他的"放弃"有关。他的角色弧光是从冷漠逃避到重新敬畏生命。',
+      xu:'许昭（真名许峥）：25岁，无业，行为古怪。他是本案的真凶，也是最复杂的角色。五年前妻子许梦瑶在1204室被陈默操控坠楼，他化名租下房子调查五年，最终在陈默进行意识转移时将其杀死。他的杀人动机是复仇，但他也是唯一一个试图阻止陈默继续害人的人。他的角色弧光是从被仇恨驱动到放下过去。陈默的遗书暗示他会成为新的守门人，这是结局的关键分歧点。'
     },
-    timeline:'2003年：宁浩7岁，目睹父亲上吊自杀，给尸体穿孕妇装剖腹钻进去。\n2003-2009年：宁浩被亲生父亲宁海川接走，但不承认这个父亲，逐渐形成交友障碍。\n2009年：宁浩遇到吴安顺，两人开始策划绑架杀人案。\n2010年：宁浩绑架萧何，萧何产生6个人格（星期二到星期日）。同年7月，宁浩制造爆炸假死，真正的星期一身亡，宁浩取代星期一。\n2010-2020年：宁浩以"星期一"身份照顾其他6个人格，长达10年。\n2020年：萧何生日，6人许愿，宁浩找吴安顺帮他们实现愿望，随后逼吴安顺自首。\n2023年（3个月前）：吴安利受宁海川指使审问萧何，宁浩（借星期四之手）勒死吴安利，被注射违禁药，人格开始消失。\n2023年（现在）：星期三、星期五已消失，宁浩替他们写日记，星期日准备自杀，真相大白。'
+    timeline:'1998年：公寓建成，选址在地磁异常点上。\n2003年：1204室发生第一起坠楼事件，此后陆续发生7起，全部被判定为自杀或意外。\n约2013年：陈默发现公寓的意识力量，开始研究意识寄生，此后成为1204室的"守门人"。\n2021年：陆恺的APP漏洞导致林小语被网暴自杀，陆恺隐瞒漏洞。\n2022年：苏晚的妹妹苏晴因林小语事件情绪失控，在家中坠楼身亡。\n2023年：江驰因分心放弃抢救陈建国，篡改记录；许梦瑶（许昭妻子）在1204室被陈默操控坠楼，江驰接诊时再次放弃抢救。\n2024年：许昭化名"许昭"租下1204室，开始调查。\n2025年（半个月前）：苏晚、陆恺、江驰先后入住1204室，陈默启动电磁装置，四人开始做坠落噩梦。\n2025年（昨天凌晨3:15）：陈默进行意识转移，许昭在意识夹缝中将其杀死，陈默肉体呈高坠姿态死亡，密室形成。\n2025年（今天凌晨4:00）：江驰下班回家发现尸体，四人聚集在客厅，故事开始。'
   }
 };
+
+
 
 // ==================== Firebase 联机核心 ====================
 let fbInitialized=false;
 
 function initFirebase(){
-  if(fbInitialized)return true;
-  const configStr=localStorage.getItem('bingjiao_firebase_config');
+  if(fbInitialized){
+    if(!gameState.fbDb && gameState.fbApp){gameState.fbDb=gameState.fbApp.database();}
+    return true;
+  }
+  // 优先从localStorage读取
+  let configStr=localStorage.getItem('human_firebase_config');
+  // 如果没有，尝试从textarea读取
+  if(!configStr||configStr==='undefined'){
+    const input=document.getElementById('firebaseConfigInput');
+    if(input&&input.value.trim()){
+      configStr=input.value.trim();
+      localStorage.setItem('human_firebase_config',configStr);
+    }
+  }
   if(!configStr){notify('请先填写Firebase配置');return false;}
   try{
     const config=JSON.parse(configStr);
+    if(!config.apiKey||!config.databaseURL){throw new Error('配置缺少apiKey或databaseURL');}
     gameState.fbApp=firebase.initializeApp(config);
     gameState.fbDb=firebase.database();
     fbInitialized=true;
+    const status=document.getElementById('firebaseStatus');
+    if(status){status.className='firebase-status ok';status.textContent='✓ 已连接';}
     return true;
   }catch(e){
-    notify('Firebase配置格式错误：'+e.message);
+    notify('Firebase配置错误：'+e.message);
+    const status=document.getElementById('firebaseStatus');
+    if(status){status.className='firebase-status err';status.textContent='✗ '+e.message;}
     return false;
   }
 }
@@ -591,7 +689,7 @@ function saveFirebaseConfig(){
   try{
     const config=JSON.parse(input.value.trim());
     if(!config.apiKey||!config.databaseURL){throw new Error('缺少apiKey或databaseURL');}
-    localStorage.setItem('bingjiao_firebase_config',JSON.stringify(config));
+    localStorage.setItem('human_firebase_config',JSON.stringify(config));
     status.className='firebase-status ok';
     status.textContent='✓ 配置已保存';
     notify('Firebase配置保存成功');
@@ -630,6 +728,7 @@ function fbCreateRoom(){
     document.getElementById('roomIdDisplay').textContent=roomId;
     document.getElementById('lobbyPlayerName').textContent=gameState.myName;
     document.getElementById('hostBadge').classList.remove('hidden');
+    localStorage.setItem('human_host_'+roomId,'1');
     showScreen('lobby');
     notify('房间创建成功！房间号：'+roomId);
     fbListenRoom();
@@ -653,23 +752,117 @@ function fbJoinRoom(){
       return;
     }
     const room=snapshot.val();
-    const playerId='p_'+Date.now();
-    gameState.myPlayerId=playerId;
-    
-    // 添加自己到玩家列表
-    roomRef.child('players/'+playerId).set({
-      name:gameState.myName,
-      charId:null,
-      ready:false,
-      isHost:false
-    });
+    // 检查房间是否待删除
+    if(room.pendingDelete && room.pendingDelete<Date.now()){
+      notify('房间已过期，请重新创建');
+      try{roomRef.remove();}catch(e){}
+      return;
+    }
+    // 重连机制：检查localStorage是否有之前的playerId
+    const savedId=localStorage.getItem('human_player_'+roomId);
+    let playerId;
+    // 检查是否是原房主重连
+    const wasHost=localStorage.getItem('human_host_'+roomId)==='1';
+    if(wasHost && room.hostLeft){
+      // 原房主重连：恢复房主身份，取消待删除
+      gameState.isHost=true;
+      gameState.myPlayerId='host';
+      // 恢复游戏进度
+      if(room.state){
+        if(room.state.currentAct!==undefined)gameState.currentAct=room.state.currentAct;
+        if(room.state.phase)gameState.phase=room.state.phase;
+        if(room.state.gameStartTime)gameState.gameStartTime=room.state.gameStartTime;
+        if(room.state.unlockedClues)gameState.unlockedClues=room.state.unlockedClues;
+        if(room.state.votes)gameState.votes=room.state.votes;
+      }
+      if(room.players && room.players.host && room.players.host.charId){
+        gameState.myCharId=room.players.host.charId;
+      }
+      roomRef.child('pendingDelete').remove();
+      roomRef.child('hostLeft').remove();
+      roomRef.child('hostName').set(gameState.myName);
+      roomRef.child('players/host').update({name:gameState.myName,ready:true});
+      localStorage.setItem('human_host_'+roomId,'1');
+      notify('房主重连成功，已恢复房主身份和进度');
+    }else if(savedId && room.players && room.players[savedId]){
+      // 重连：复用之前的ID，恢复角色和游戏进度
+      playerId=savedId;
+      gameState.myPlayerId=playerId;
+      const savedPlayer=room.players[savedId];
+      if(savedPlayer.charId){
+        gameState.myCharId=savedPlayer.charId;
+      }
+      // 恢复游戏进度
+      if(room.state){
+        if(room.state.currentAct!==undefined)gameState.currentAct=room.state.currentAct;
+        if(room.state.phase)gameState.phase=room.state.phase;
+        if(room.state.gameStartTime)gameState.gameStartTime=room.state.gameStartTime;
+        if(room.state.unlockedClues)gameState.unlockedClues=room.state.unlockedClues;
+        if(room.state.votes)gameState.votes=room.state.votes;
+      }
+      // 更新在线状态
+      roomRef.child('players/'+playerId).update({name:gameState.myName,ready:false});
+      notify('重连成功，已恢复角色和进度');
+    }else{
+      // 先按昵称查找已有玩家（支持换ID/清缓存后重连）
+      let foundId=null;
+      if(room.players){
+        for(const pid in room.players){
+          if(pid==='host')continue;
+          if(room.players[pid].name===gameState.myName){
+            foundId=pid;break;
+          }
+        }
+      }
+      if(foundId){
+        // 同名玩家存在，自动接管身份和角色
+        playerId=foundId;
+        gameState.myPlayerId=playerId;
+        localStorage.setItem('human_player_'+roomId,playerId);
+        const savedPlayer=room.players[foundId];
+        if(savedPlayer.charId){
+          gameState.myCharId=savedPlayer.charId;
+        }
+        // 恢复游戏进度
+        if(room.state){
+          if(room.state.currentAct!==undefined)gameState.currentAct=room.state.currentAct;
+          if(room.state.phase)gameState.phase=room.state.phase;
+          if(room.state.gameStartTime)gameState.gameStartTime=room.state.gameStartTime;
+          if(room.state.unlockedClues)gameState.unlockedClues=room.state.unlockedClues;
+          if(room.state.votes)gameState.votes=room.state.votes;
+        }
+        roomRef.child('players/'+playerId).update({name:gameState.myName,ready:false});
+        notify('昵称匹配成功，已恢复身份和角色');
+      }else{
+        // 新玩家
+        playerId='p_'+Date.now();
+        gameState.myPlayerId=playerId;
+        localStorage.setItem('human_player_'+roomId,playerId);
+        roomRef.child('players/'+playerId).set({
+          name:gameState.myName,
+          charId:null,
+          ready:false,
+          isHost:false
+        });
+        notify('已加入房间 '+roomId);
+      }
+    }
     
     document.getElementById('roomIdDisplay').textContent=roomId;
     document.getElementById('lobbyPlayerName').textContent=gameState.myName;
     document.getElementById('hostBadge').classList.add('hidden');
-    showScreen('lobby');
-    notify('已加入房间 '+roomId);
     fbListenRoom();
+    // 重连后如果游戏已开始，直接进入对应界面
+    if(gameState.phase==='game' && gameState.myCharId){
+      startGameUI();
+    }else if(gameState.phase==='ending'){
+      if(room.state && room.state.ending)showEnding(room.state.ending);
+      else showScreen('ending');
+    }else if(gameState.phase==='review'){
+      showReview();
+    }else{
+      showScreen('lobby');
+    }
   }).catch(err=>{
     notify('加入房间失败：'+err.message);
   });
@@ -688,6 +881,19 @@ function fbListenRoom(){
       ready:p.ready,
       isHost:p.isHost
     }));
+    // 客户端更新自己的角色
+    if(!gameState.isHost && gameState.myPlayerId){
+      const me=gameState.players.find(p=>p.id===gameState.myPlayerId);
+      if(me && me.charId){
+        gameState.myCharId=me.charId;
+        const char=SCRIPT.characters.find(c=>c.id===me.charId);
+        if(char){
+          const nameEl=document.getElementById('myCharName');
+          if(nameEl)nameEl.textContent=char.name;
+        }
+        if(typeof renderGame==='function')renderGame();
+      }
+    }
     updateLobby();
   });
   gameState.fbUnsubscribes.push(()=>gameState.fbRoomRef.child('players').off('value',playersSub));
@@ -697,11 +903,37 @@ function fbListenRoom(){
     const state=snapshot.val();
     if(state&&!gameState.isHost){
       // 客户端同步房主状态
+      const oldAct=gameState.currentAct;
       if(state.phase){gameState.phase=state.phase;}
       if(state.currentAct!==undefined){gameState.currentAct=state.currentAct;}
-      if(state.phase==='game'){showScreen('game');}
-      else if(state.phase==='ending'){showScreen('ending');}
-      else if(state.phase==='review'){showScreen('review');}
+      if(state.gameStartTime){gameState.gameStartTime=state.gameStartTime;}
+      if(state.unlockedClues){
+        const oldClueCount=gameState.unlockedClues.length;
+        gameState.unlockedClues=state.unlockedClues;
+        if(gameState.unlockedClues.length!==oldClueCount && gameState.phase==='game'){
+          if(typeof renderSidebar==='function')renderSidebar();
+          if(typeof renderContent==='function')renderContent();
+        }
+      }
+      if(state.votes){gameState.votes=state.votes;}
+      if((gameState.currentAct!==oldAct) && gameState.phase==='game'){
+        if(typeof renderGame==='function')renderGame();
+      }
+      if(state.phase==='cg'){
+        showScreen('cg');
+        gameState.cgIndex=0;
+        if(typeof showCGLine==='function')showCGLine();
+      }
+      else if(state.phase==='game'){
+        showScreen('game');
+        if(typeof startGameUI==='function')startGameUI();
+      }
+      else if(state.phase==='ending'){
+        gameState.phase='ending';
+        if(state.ending)showEnding(state.ending);
+        else showScreen('ending');
+      }
+      else if(state.phase==='review'){gameState.phase='review';showReview();}
     }
   });
   gameState.fbUnsubscribes.push(()=>gameState.fbRoomRef.child('state').off('value',stateSub));
@@ -724,8 +956,82 @@ function fbBroadcastState(){
   gameState.fbRoomRef.child('state').set({
     phase:gameState.phase,
     currentAct:gameState.currentAct,
+    gameStartTime:gameState.gameStartTime,
+    unlockedClues:gameState.unlockedClues,
     timestamp:Date.now()
   });
+}
+
+// 处理Firebase网络消息
+function handleNetworkMessage(msg){
+  if(!msg || !msg.type)return;
+  const data=msg.data||msg;
+  switch(msg.type){
+    case 'chat':
+      // 过滤自己发的消息，避免重复显示
+      const myId=gameState.isHost?'host':gameState.myPlayerId;
+      if(msg.from!==myId && data.name && data.message){
+        addChat(data.name,data.message,false);
+      }
+      break;
+    case 'system':
+      if(data.message)addChat('系统',data.message,true);
+      break;
+    case 'pm':
+      // 私聊消息
+      const fromName=data.fromName||'未知';
+      const fromId=data.from||'unknown';
+      if(!gameState.pmHistory[fromId])gameState.pmHistory[fromId]=[];
+      gameState.pmHistory[fromId].push({from:fromName,message:data.message});
+      if(gameState.currentPM===fromId){
+        if(typeof renderPM==='function')renderPM();
+        else if(typeof renderContent==='function')renderContent();
+      }else{
+        notify('收到来自 '+fromName+' 的私聊');
+      }
+      break;
+    case 'voteUpdate':
+      if(data.votes)gameState.votes=data.votes;
+      if(typeof checkVoteComplete==='function')checkVoteComplete();
+      if(typeof renderContent==='function')renderContent();
+      break;
+    case 'state':
+      if(data.phase==='ending'){
+        gameState.phase='ending';
+        if(data.ending)showEnding(data.ending);
+        else showScreen('ending');
+      }else if(data.phase==='review'){
+        gameState.phase='review';
+        showReview();
+      }
+      if(data.currentAct!==undefined)gameState.currentAct=data.currentAct;
+      break;
+  }
+  // 房主需要处理的消息
+  if(gameState.isHost){
+    switch(msg.type){
+      case 'vote':
+        if(data.voter && data.target!==undefined){
+          gameState.votes[data.voter]=data.target;
+          if(gameState.fbRoomRef)fbSendMessage('voteUpdate',{votes:gameState.votes},'all');
+          if(typeof checkVoteComplete==='function')checkVoteComplete();
+        }
+        break;
+      case 'clueUnlock':
+        if(data.clueId && !gameState.unlockedClues.includes(data.clueId)){
+          gameState.unlockedClues.push(data.clueId);
+          broadcastState();
+          const clue=SCRIPT.acts[1].clues.find(c=>c.id===data.clueId);
+          if(clue){
+            addChat('系统',`发现了新线索：${clue.title}`,true);
+            broadcast({type:'system',message:`发现了新线索：${clue.title}`});
+            dmClueHint(data.clueId);
+          }
+          if(typeof renderGame==='function')renderGame();
+        }
+        break;
+    }
+  }
 }
 
 function fbSendMessage(type,data,to){
@@ -743,10 +1049,39 @@ function fbSendMessage(type,data,to){
 function fbCleanup(){
   gameState.fbUnsubscribes.forEach(fn=>{try{fn();}catch(e){}});
   gameState.fbUnsubscribes=[];
-  if(gameState.isHost&&gameState.fbRoomRef){
-    try{gameState.fbRoomRef.remove();}catch(e){}
+  if(gameState.isHost&&gameState.fbRoomRef&&!gameState.disbanded){
+    // 房主退出：设置3分钟后自动删除，期间可重连恢复
+    try{
+      gameState.fbRoomRef.child('pendingDelete').set(Date.now()+180000);
+      gameState.fbRoomRef.child('hostLeft').set(true);
+    }catch(e){}
   }
   gameState.fbRoomRef=null;
+}
+
+// 解散房间（立即删除，二次确认）
+function disbandRoom(){
+  if(!gameState.isHost){notify('只有房主能解散房间');return;}
+  if(!confirm('确定要解散房间吗？所有玩家将被移出，此操作不可恢复。'))return;
+  gameState.disbanded=true;
+  if(gameState.fbRoomRef){
+    try{gameState.fbRoomRef.remove();}catch(e){}
+  }
+  backToHome();
+  notify('房间已解散');
+}
+
+// 退出房间
+function leaveRoom(){
+  if(!confirm('确定要退出房间吗？退出后3分钟内可重连恢复身份。'))return;
+  if(gameState.isHost){
+    // 房主退出：设置3分钟后自动删除，期间可重连恢复
+    notify('房主已退出，房间将保留3分钟，期间可重连恢复');
+  }else{
+    // 非房主：保留玩家数据以便重连，只标记离线
+    notify('已退出房间，3分钟内可重连恢复身份');
+  }
+  backToHome();
 }
 
 // ==================== 微信浏览器检测 ====================
@@ -756,7 +1091,7 @@ function isWechat(){
 if(isWechat()){
   document.addEventListener('DOMContentLoaded',()=>{
   // 加载已保存的Firebase配置
-  const savedConfig=localStorage.getItem('bingjiao_firebase_config');
+  const savedConfig=localStorage.getItem('human_firebase_config');
   if(savedConfig){
     const input=document.getElementById('firebaseConfigInput');
     if(input){input.value=savedConfig;}
@@ -768,7 +1103,7 @@ if(isWechat()){
       if(input&&input.value.trim()){
         const config=JSON.parse(input.value.trim());
         if(config.apiKey&&config.databaseURL){
-          localStorage.setItem('bingjiao_firebase_config',JSON.stringify(config));
+          localStorage.setItem('human_firebase_config',JSON.stringify(config));
           initFirebase();
           const status=document.getElementById('firebaseStatus');
           if(status){status.className='firebase-status ok';status.textContent='✓ 已自动配置';}
@@ -835,6 +1170,10 @@ function createRoom(){
   fbCreateRoom();
 }
 
+function showJoin(){
+  document.getElementById('joinArea').classList.toggle('hidden');
+}
+
 function joinRoom(){
   const name=document.getElementById('playerName').value.trim();
   const roomId=document.getElementById('roomIdInput').value.trim();
@@ -845,43 +1184,6 @@ function joinRoom(){
   gameState.isHost=false;
   notify('正在连接房间 '+roomId+'，请稍候...');
   fbJoinRoom();
-}
-
-function handleClientData(data,conn){
-  if(!gameState.isHost)return;
-  switch(data.type){
-    case 'join':
-      const newPlayer={id:conn.peer,name:data.name,charId:null,ready:false};
-      gameState.players.push(newPlayer);
-      gameState.connections[conn.peer]=conn;
-      broadcastState();
-      updateLobby();
-      break;
-    case 'ready':
-      const p=gameState.players.find(x=>x.id===conn.peer);
-      if(p){p.ready=data.ready;broadcastState();updateLobby();}
-      break;
-    case 'chat':
-      addChat(data.name,data.message,false);
-      broadcast({type:'chat',name:data.name,message:data.message});
-      break;
-    case 'pm':
-      if(gameState.connections[data.to]){
-        gameState.connections[data.to].send({type:'pm',from:data.from,fromName:data.fromName,message:data.message});
-      }
-      break;
-    case 'vote':
-      gameState.votes[data.voter]=data.target;
-      broadcast({type:'voteUpdate',votes:gameState.votes});
-      checkVoteComplete();
-      break;
-    case 'clueUnlock':
-      if(!gameState.unlockedClues.includes(data.clueId)){
-        gameState.unlockedClues.push(data.clueId);
-        broadcastState();
-      }
-      break;
-  }
 }
 
 function handleHostData(data){
@@ -921,33 +1223,37 @@ function handleHostData(data){
 }
 
 function broadcast(msg){
-  Object.values(gameState.connections).forEach(conn=>{
-    try{conn.send(msg);}catch(e){}
-  });
+  if(gameState.fbRoomRef){
+    fbSendMessage(msg.type, msg.data || msg, 'all');
+  }
 }
 
 function broadcastState(){
   if(!gameState.isHost)return;
-  // Firebase模式
   if(gameState.fbRoomRef){
     fbBroadcastState();
-    return;
   }
-  // PeerJS模式（兼容）
-  Object.values(gameState.connections).forEach(conn=>{
-    try{conn.send({type:'state',data:{phase:gameState.phase,currentAct:gameState.currentAct}});}catch(e){}
-  });
 }
 
 function toggleReady(){
   if(gameState.isHost){
     const p=gameState.players.find(x=>x.id==='host');
     p.ready=!p.ready;
+    if(gameState.fbRoomRef){
+      gameState.fbRoomRef.child('players/host/ready').set(p.ready);
+    }
     broadcastState();
     updateLobby();
   }else{
-    const conn=gameState.connections['host'];
-    if(conn)conn.send({type:'ready',ready:true});
+    if(gameState.fbRoomRef){
+      const myId=gameState.myPlayerId;
+      const me=gameState.players.find(p=>p.id===myId);
+      if(me){
+        me.ready=!me.ready;
+        gameState.fbRoomRef.child('players/'+myId+'/ready').set(me.ready);
+        updateLobby();
+      }
+    }
   }
 }
 
@@ -961,9 +1267,11 @@ function updateLobby(){
     </div>
   `).join('');
   if(gameState.isHost){
-    const allReady=gameState.players.length>=3&&gameState.players.every(p=>p.ready);
+    const allReady=gameState.players.length>=4&&gameState.players.every(p=>p.ready);
     document.getElementById('startBtn').classList.toggle('hidden',!allReady);
     document.getElementById('readyBtn').textContent=gameState.players.find(p=>p.id==='host')?.ready?'取消准备':'准备';
+    const disbandBtn=document.getElementById('disbandBtn');
+    if(disbandBtn)disbandBtn.classList.remove('hidden');
   }
 }
 
@@ -1124,11 +1432,9 @@ function startSoloMode(){
   const name=document.getElementById('playerName').value.trim()||'体验者';
   gameState.myName=name;
   gameState.isHost=true;
-  gameState.peer=null;
-  gameState.connections={};
   soloMode=true;
   // 创建6个玩家（1个真人+5个AI）
-  const aiNames=['AI·星期二','AI·星期三','AI·星期四','AI·星期五','AI·星期六','AI·星期日'];
+  const aiNames=['AI·苏晚','AI·陆恺','AI·江驰'];
   gameState.players=[{id:'solo',name,charId:null,ready:true}];
   aiNames.forEach((n,i)=>{
     gameState.players.push({id:'ai'+i,name:n,charId:null,ready:true});
@@ -1167,8 +1473,19 @@ function startGame(){
   const charIds=SCRIPT.characters.map(c=>c.id);
   shuffle(charIds);
   gameState.players.forEach((p,i)=>{p.charId=charIds[i%charIds.length];p.ready=false;});
+  // 更新房主自己的角色ID
+  const hostPlayer=gameState.players.find(p=>p.id==='host'||p.isHost);
+  if(hostPlayer)gameState.myCharId=hostPlayer.charId;
   gameState.phase='cg';
   gameState.gameStartTime=Date.now();
+  // Firebase模式：同步players（含角色分配）到数据库
+  if(gameState.fbRoomRef){
+    const playersUpdate={};
+    gameState.players.forEach(p=>{
+      playersUpdate[p.id]={name:p.name,charId:p.charId,ready:p.ready,isHost:p.isHost};
+    });
+    gameState.fbRoomRef.child('players').set(playersUpdate);
+  }
   broadcastState();
   startCG();
 }
@@ -1221,6 +1538,8 @@ function startGameUI(){
   const viewCharId=soloMode?soloViewCharId:gameState.myCharId;
   const char=SCRIPT.characters.find(c=>c.id===viewCharId);
   document.getElementById('myCharName').textContent=char?char.name:'未分配';
+  const ridh=document.getElementById('roomIdDisplayHeader');
+  if(ridh)ridh.textContent='房间：'+(gameState.roomId||'------');
   renderGame();
   startTimer();
   // 自动开启背景音乐
@@ -1256,7 +1575,7 @@ function renderSidebar(){
   let tabs='';
   tabs+=`<div class="sidebar-tab active" onclick="switchTab('script')">📜 我的剧本</div>`;
   tabs+=`<div class="sidebar-tab" onclick="switchTab('diary')">📔 我的日记</div>`;
-  tabs+=`<div class="sidebar-tab" onclick="switchTab('sticky')">📝 便签条</div>`;
+  tabs+=`<div class="sidebar-tab" onclick="switchTab('sticky')">📝 公寓留言板</div>`;
   if(gameState.currentAct>=1){
     const clueCount=SCRIPT.acts[1].clues.length;
     const unlocked=gameState.unlockedClues.length;
@@ -1314,17 +1633,15 @@ function renderContent(){
 
 function renderStickyNotes(){
   const notes=[
-    {char:'星期一',color:'#f5e6d3',text:'今天天气不错，我去书店上班了。冰箱里有牛奶，记得喝。——星期一'},
-    {char:'星期二',color:'#d3e6f5',text:'本月账单已整理。注意：有一笔异常转账，待查。——星期二'},
-    {char:'星期三',color:'#e6d3f5',text:'今天画了一幅新画，画的是一个地下室。不知道为什么，画完哭了。——星期三'},
-    {char:'星期四',color:'#f5d3d3',text:'最近总做同一个梦。梦里我在勒一个人。别担心，只是梦。——星期四'},
-    {char:'星期五',color:'#d3f5d3',text:'冰箱里的食物又少了！谁偷吃了我的薯片？！——星期五'},
-    {char:'星期六',color:'#f5f0d3',text:'周末去酒吧玩了，遇到一个很有趣的人。他说认识我。——星期六'},
-    {char:'星期日',color:'#d3d3d3',text:'他快醒了。——星期日'},
-    {char:'???',color:'#2a2a2a',text:'你们以为，只有你们7个吗？\n我等了10年，终于可以永远在一起了。——宁浩'}
+    {char:'苏晚',color:'#f5e6d3',text:'昨晚又做噩梦了。梦里一直在坠落，醒来发现自己站在窗户前。有人知道这是怎么回事吗？——苏晚'},
+    {char:'陆恺',color:'#d3e6f5',text:'这栋公寓的网络有问题，凌晨3点到4点会断网。我查了路由器，有人装了额外的设备。——陆恺'},
+    {char:'江驰',color:'#e6d3f5',text:'我下夜班回来，凌晨4点左右听到客厅有闷响。当时太累了没在意，现在想想……——江驰'},
+    {char:'许昭',color:'#f5d3d3',text:'别在凌晨3点到4点离开房间。这栋公寓在那个时间段，不太对劲。——许昭'},
+    {char:'房东陈默',color:'#d3f5d3',text:'各位租客，公寓近期在维修，可能会有噪音，请见谅。另外，凌晨请勿在客厅逗留。——陈默'},
+    {char:'???',color:'#2a2a2a',text:'你们都杀过人。\n你们以为我忘了吗？\n——1204'}
   ];
-  let html='<h3 style="color:#a08060;margin-bottom:15px">📝 便签条（7个人格的沟通方式）</h3>';
-  html+='<p style="color:#888;margin-bottom:20px;font-size:13px;">这是贴在冰箱门上的便签条，是7个人格之间唯一的沟通方式。最后一张的字迹，不属于任何人。</p>';
+  let html='<h3 style="color:#a08060;margin-bottom:15px">📝 公寓留言板（冰箱门上的便签）</h3>';
+  html+='<p style="color:#888;margin-bottom:20px;font-size:13px;">这是贴在冰箱门上的便签条，是租客之间的沟通方式。最后一张的字迹，不属于任何人。</p>';
   html+='<div style="display:flex;flex-wrap:wrap;gap:15px;">';
   notes.forEach(n=>{
     html+=`<div style="background:${n.color};color:#333;padding:15px;border-radius:4px;width:200px;min-height:120px;box-shadow:2px 2px 8px rgba(0,0,0,0.3);transform:rotate(${(Math.random()*4-2).toFixed(1)}deg);font-size:13px;line-height:1.6;"><strong style="display:block;margin-bottom:8px;color:#555;">${n.char}</strong>${n.text.replace(/\n/g,'<br>')}</div>`;
@@ -1337,12 +1654,12 @@ function renderDiary(char,act){
   if(!char)return '<div style="text-align:center;color:#666;padding:40px">等待分配角色...</div>';
   let html='<div class="script-content">';
   html+=`<h3>📔 ${char.name}的私人日记</h3>`;
-  html+='<p style="color:#888;margin-bottom:20px;font-size:13px;">这是你的私人日记，其他人格看不到。约定：绝对不能偷看其他人的日记。</p>';
+  html+='<p style="color:#888;margin-bottom:20px;font-size:13px;">这是你的私人秘密笔记，其他租客看不到。里面记录着你不能言说的过去。</p>';
   html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;margin-bottom:20px;border-radius:0 4px 4px 0;">';
   html+='<h4 style="color:#a08060;margin-bottom:10px">📖 日记封面</h4>';
   html+=`<p style="color:#ccc;line-height:1.8;"><strong>姓名：</strong>${char.name}</p>`;
   html+=`<p style="color:#ccc;line-height:1.8;"><strong>身份：</strong>${char.desc}</p>`;
-  html+=`<p style="color:#ccc;line-height:1.8;"><strong>出现时间：</strong>每周${char.name.replace('星期','')}</p>`;
+  html+=`<p style="color:#ccc;line-height:1.8;"><strong>房间：</strong>1204室</p>`;
   html+='</div>';
   html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;margin-bottom:20px;border-radius:0 4px 4px 0;">';
   html+='<h4 style="color:#a08060;margin-bottom:10px">🔒 日记秘密（仅你可见）</h4>';
@@ -1354,7 +1671,7 @@ function renderDiary(char,act){
   html+='</div>';
   html+='<div style="background:#1a1a1a;border-left:3px solid #8b0000;padding:15px;border-radius:0 4px 4px 0;">';
   html+='<h4 style="color:#a08060;margin-bottom:10px">📌 日记约定</h4>';
-  html+='<p style="color:#888;line-height:1.8;font-size:13px;">我们7个人格，共用着同一具身体。我们之间从未打过照面，便签条上的文字是我们沟通的唯一途径。除此之外，每个人都有一本日记，记录着自己的小秘密。我们彼此约定，绝对不能偷看其他人的日记。</p>';
+  html+='<p style="color:#888;line-height:1.8;font-size:13px;">你们四个租客合租在1204室。每个人都有自己的房间，自己的秘密。有些事，不适合让其他人知道。</p>';
   html+='</div>';
   html+='</div>';
   return html;
@@ -1421,8 +1738,15 @@ function unlockClue(clueId){
       dmClueHint(clueId);
     }
   }else{
-    const conn=gameState.connections['host'];
-    if(conn)conn.send({type:'clueUnlock',clueId});
+    // 非房主：乐观更新本地，同时通知房主
+    if(!gameState.unlockedClues.includes(clueId)){
+      gameState.unlockedClues.push(clueId);
+      renderSidebar();
+      renderContent();
+    }
+    if(gameState.fbRoomRef){
+      fbSendMessage('clueUnlock',{clueId:clueId},'host');
+    }
   }
 }
 
@@ -1482,11 +1806,13 @@ function sendPM(){
   renderPM();
   input.value='';
   if(gameState.isHost){
-    const conn=gameState.connections[gameState.currentPM];
-    if(conn)conn.send({type:'pm',from:'host',fromName:gameState.myName,message:msg});
+    if(gameState.fbRoomRef){
+      fbSendMessage('pm',{from:'host',fromName:gameState.myName,message:msg},gameState.currentPM);
+    }
   }else{
-    const conn=gameState.connections['host'];
-    if(conn)conn.send({type:'pm',to:gameState.currentPM,from:'client',fromName:gameState.myName,message:msg});
+    if(gameState.fbRoomRef){
+      fbSendMessage('pm',{from:gameState.myPlayerId,fromName:gameState.myName,message:msg},'host');
+    }
   }
 }
 
@@ -1513,12 +1839,12 @@ function renderVote(){
   const act=SCRIPT.acts[3];
   let html=`<div class="vote-area"><h3>${act.voteQuestion}</h3><div class="vote-options">`;
   const suspects=[
-    {id:'ninghao',name:'宁浩（星期一）',role:'绑架杀人，取代人格'},
-    {id:'wuanshun',name:'吴安顺',role:'配合绑架杀人的从犯'},
-    {id:'ninghaichuan',name:'宁海川',role:'收买吴安利，间接推动悲剧'},
-    {id:'wuanli',name:'吴安利',role:'审问萧何，触发冲突'},
-    {id:'family',name:'原生家庭与社会',role:'宁浩童年创伤的根源'},
-    {id:'all',name:'萧何（所有人格）',role:'沉默与逃避'}
+    {id:'xu',name:'许昭',role:'行为古怪，对公寓异常熟悉，妻子五年前在此坠楼'},
+    {id:'su',name:'苏晚',role:'敏感内向，妹妹三年前坠楼，经常看到幻象'},
+    {id:'lu',name:'陆恺',role:'程序员，隐瞒APP漏洞导致少女自杀，监控公寓网络'},
+    {id:'jiang',name:'江驰',role:'急救医护，曾放弃抢救两名死者，篡改急救记录'},
+    {id:'chenmo',name:'陈默（自杀/意外）',role:'房东，意识寄生体，可能是自我了断'},
+    {id:'apartment',name:'公寓本身（意识裂隙）',role:'地磁异常点，放大负面情绪，扭曲认知'}
   ];
   suspects.forEach(s=>{
     const voted=gameState.votes[gameState.myName]===s.id;
@@ -1547,13 +1873,13 @@ function castVote(target){
     // 单人模式：AI自动投票
     if(soloMode){
       const aiPlayers=gameState.players.filter(p=>p.id!=='solo');
-      const voteOptions=['ninghao','wuanshun','ninghaichuan','wuanli','family','all'];
+      const voteOptions=['xu','su','lu','jiang','chenmo','apartment'];
       aiPlayers.forEach((p,i)=>{
         // AI根据角色倾向投票
         let aiVote;
-        if(p.charId==='thu')aiVote='ninghao'; // 星期四恨宁浩
-        else if(p.charId==='sun')aiVote='family'; // 星期日理解原生家庭
-        else if(p.charId==='mon')aiVote='all'; // 星期一(宁浩)自责
+        if(p.charId==='su')aiVote='xu'; // 苏晚觉得许昭最可疑
+        else if(p.charId==='lu')aiVote='jiang'; // 陆恺怀疑江驰的医学知识
+        else if(p.charId==='jiang')aiVote='apartment'; // 江驰倾向于超自然解释
         else aiVote=voteOptions[Math.floor(Math.random()*voteOptions.length)];
         gameState.votes[p.name]=aiVote;
       });
@@ -1562,8 +1888,9 @@ function castVote(target){
     }
     checkVoteComplete();
   }else{
-    const conn=gameState.connections['host'];
-    if(conn)conn.send({type:'vote',voter:gameState.myName,target});
+    if(gameState.fbRoomRef){
+      fbSendMessage('vote',{voter:gameState.myName,target:target},'host');
+    }
   }
   renderContent();
 }
@@ -1583,15 +1910,24 @@ function endVote(){
   const maxVotes=Math.max(...Object.values(counts));
   const topOption=Object.keys(counts).find(k=>counts[k]===maxVotes);
   // 三结局触发逻辑
-  // 宁浩最多→诅咒结局（彻底掌控）
-  // 原生家庭/萧何最多→真相结局（放手自首）
-  // 吴安顺/宁海川/吴安利最多→救赎结局（理解与新生）
+  // 许昭最多→真相结局（找出真凶，破晓）
+  // 公寓/陈默最多→诅咒结局（意识沉沦，新守门人）
+  // 苏晚/陆恺/江驰最多→救赎结局（面对真相，互相搀扶）
   let ending;
-  if(topOption==='ninghao')ending='curse';
-  else if(topOption==='family'||topOption==='all')ending='truth';
+  if(topOption==='xu')ending='truth';
+  else if(topOption==='apartment'||topOption==='chenmo')ending='curse';
   else ending='redeem';
   gameState.phase='ending';
   broadcast({type:'state',phase:'ending',ending});
+  if(gameState.fbRoomRef){
+    gameState.fbRoomRef.child('state').set({
+      phase:'ending',ending:ending,
+      currentAct:gameState.currentAct,
+      gameStartTime:gameState.gameStartTime,
+      unlockedClues:gameState.unlockedClues,
+      timestamp:Date.now()
+    });
+  }
   showEnding(ending);
 }
 
@@ -1620,14 +1956,132 @@ function dmClearTimers(){
   dmTimers=[];
 }
 
+let ttsEnabled=false;
 function dmSay(text,delay=0){
   if(!gameState.isHost)return;
   const timer=setTimeout(()=>{
     addChat('DM',text,false);
-    broadcast({type:'chat',name:'DM',message:text});
+    if(gameState.fbRoomRef){
+      fbSendMessage('chat',{name:'DM',message:text},'all');
+    }
+    // TTS语音朗读
+    if(ttsEnabled && 'speechSynthesis' in window){
+      try{
+        const utter=new SpeechSynthesisUtterance(text);
+        utter.lang='zh-CN';
+        utter.rate=0.9;
+        const savedVoice=localStorage.getItem('human_voice');
+        if(savedVoice){
+          const voices=speechSynthesis.getVoices();
+          const v=voices.find(x=>x.name===savedVoice);
+          if(v)utter.voice=v;
+        }
+        speechSynthesis.speak(utter);
+      }catch(e){}
+    }
   },delay);
   dmTimers.push(timer);
 }
+
+function toggleTTS(){
+  ttsEnabled=!ttsEnabled;
+  const btn=document.getElementById('ttsToggle');
+  if(btn)btn.textContent=ttsEnabled?'🔊':'🔇';
+  localStorage.setItem('human_tts',ttsEnabled?'1':'0');
+  if(!ttsEnabled && 'speechSynthesis' in window){
+    speechSynthesis.cancel();
+  }
+  notify(ttsEnabled?'DM语音朗读已开启':'DM语音朗读已关闭');
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('day-mode');
+  const isDay=document.body.classList.contains('day-mode');
+  const btn=document.getElementById('themeToggle');
+  if(btn)btn.textContent=isDay?'🌙':'☀️';
+  const hbtn=document.getElementById('homeThemeToggle');
+  if(hbtn)hbtn.textContent=isDay?'🌙':'☀️';
+  localStorage.setItem('human_theme',isDay?'day':'night');
+  notify(isDay?'已切换到日间模式':'已切换到夜间模式');
+}
+
+// 语音选择
+let availableVoices=[];
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  availableVoices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('zh'));
+  const sel=document.getElementById('voiceSelect');
+  if(!sel)return;
+  sel.innerHTML='<option value="">默认音色</option>';
+  availableVoices.forEach(v=>{
+    const opt=document.createElement('option');
+    opt.value=v.name;
+    opt.textContent=v.name.replace(/Google |Microsoft /g,'');
+    sel.appendChild(opt);
+  });
+  const saved=localStorage.getItem('human_voice');
+  if(saved)sel.value=saved;
+}
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged=loadVoices;
+  setTimeout(loadVoices,500);
+}
+function changeVoice(name){
+  localStorage.setItem('human_voice',name);
+  if(name && ttsEnabled && 'speechSynthesis' in window){
+    speechSynthesis.cancel();
+    try{
+      const utter=new SpeechSynthesisUtterance('大家好，我是今天的DM');
+      utter.lang='zh-CN';
+      utter.rate=0.9;
+      const v=availableVoices.find(x=>x.name===name);
+      if(v)utter.voice=v;
+      speechSynthesis.speak(utter);
+    }catch(e){}
+  }
+  notify(name?'已切换语音：'+name:'已恢复默认语音');
+}
+
+// 玩家列表
+function togglePlayerList(){
+  const panel=document.getElementById('playerListPanel');
+  panel.classList.toggle('show');
+  if(panel.classList.contains('show'))renderPlayerList();
+}
+function renderPlayerList(){
+  const container=document.getElementById('playerListContent');
+  if(!container)return;
+  let html='';
+  gameState.players.forEach(p=>{
+    const char=SCRIPT.characters.find(c=>c.id===p.charId);
+    const isHost=p.id==='host'||p.isHost;
+    html+=`<div class="player-list-item">
+      <span>${p.name}${isHost?'<span class="host-badge">房主</span>':''}</span>
+      <span class="player-role">${char?char.name:'未分配'}</span>
+    </div>`;
+  });
+  if(!gameState.players.length)html='<p style="color:#666;text-align:center;padding:20px">暂无玩家</p>';
+  container.innerHTML=html;
+}
+
+// 初始化主题和TTS设置
+(function initSettings(){
+  const savedTheme=localStorage.getItem('human_theme');
+  if(savedTheme==='day'){
+    document.body.classList.add('day-mode');
+    setTimeout(()=>{
+      const btn=document.getElementById('themeToggle');if(btn)btn.textContent='🌙';
+      const hbtn=document.getElementById('homeThemeToggle');if(hbtn)hbtn.textContent='🌙';
+    },500);
+  }
+  const savedTTS=localStorage.getItem('human_tts');
+  if(savedTTS==='1'){
+    ttsEnabled=true;
+    setTimeout(()=>{const btn=document.getElementById('ttsToggle');if(btn)btn.textContent='🔊';},500);
+  }
+  setTimeout(loadVoices,800);
+})();
+
 
 function dmActIntro(actIndex){
   dmClearTimers();
@@ -1635,63 +2089,45 @@ function dmActIntro(actIndex){
   if(!act)return;
 
   if(actIndex===0){
-    // 第一幕：便签条
+    // 第一幕：噩梦
     dmSay(act.intro,500);
-    dmSay('欢迎来到萧何的意识世界。我是今天的DM，将全程主持这场游戏。',2500);
-    dmSay('首先，请每个人格做自我介绍。说说你是星期几，你的性格，以及你平时的生活。',4500);
-    dmSay('💡 提示：你可以在下方公聊区发言。阅读左侧"我的剧本"了解你的人格背景和秘密。',7000);
-    dmSay('注意——今天的便签条，似乎有些不对劲。最后多了一行不属于任何人的字。',10000);
+    dmSay('欢迎来到1204室。我是今天的DM，将全程主持这场游戏。',2500);
+    dmSay('首先，请每位租客做自我介绍。说说你是谁，为什么租住在这栋公寓。',4500);
+    dmSay('💡 提示：你可以在下方公聊区发言。阅读左侧"我的剧本"了解你的角色背景和秘密。',7000);
+    dmSay('注意——你们每个人的记忆，都出现了断层。昨晚到底发生了什么？',10000);
   }else if(actIndex===1){
-    // 第二幕：地下室
+    // 第二幕：密室
     dmSay(act.intro,500);
     dmSay('现在进入搜证环节。点击左侧的"🔍 公共线索"标签，查看并解锁你发现的线索。',3000);
     dmSay('💡 提示：每条线索都需要点击解锁。解锁后所有人都能看到内容。仔细阅读，线索之间可能存在关联。',6000);
-    dmSay('便签条、7本日记、旧报纸、地下室……每个地方都藏着不为人知的秘密。',9000);
+    dmSay('客厅、卧室、厨房、卫生间……还有那个锁着的房东房间。每个地方都藏着秘密。',9000);
   }else if(actIndex===2){
-    // 第三幕：日记
+    // 第三幕：裂隙
     dmSay(act.intro,500);
-    dmSay('深夜了。每个人格都有自己的秘密。点击左侧的"🔮 隐藏线索"，查看只有你能看到的信息。',3000);
-    dmSay('有些话，不适合在便签条上公开说。点击"💬 私聊"，和特定的人格单独交流。',6000);
+    dmSay('深夜了。每个人都有自己的秘密。点击左侧的"🔮 隐藏线索"，查看只有你能看到的信息。',3000);
+    dmSay('有些话，不适合在公开场合说。点击"💬 私聊"，和特定的租客单独交流。',6000);
     dmSay('💡 提示：建议的私聊组合已经列在隐藏线索页面下方。某些真相，只有在私聊中才能揭开。',9000);
   }else if(actIndex===3){
-    // 第四幕：我是谁
+    // 第四幕：人类一败涂地
     dmSay(act.intro,500);
-    dmSay('天快亮了。是时候说出一切了。请大家进行最后的公聊讨论。',3000);
+    dmSay('天快亮了，但窗外还是一片漆黑。是时候说出一切了。请大家进行最后的公聊讨论。',3000);
     dmSay(`最终问题：${act.finalQuestion}`,5500);
-    dmSay('讨论结束后，点击左侧"🗳️ 最终投票"，匿名投出你认为应该为这一切悲剧负最大责任的人。',8500);
-  }else if(actIndex===1){
-    // 第二幕：地下室
-    dmSay(act.intro,500);
-    dmSay('现在进入搜证环节。点击左侧的"🔍 公共线索"标签，查看并解锁你发现的线索。',3000);
-    dmSay('💡 提示：每条线索都需要点击解锁。解锁后所有人都能看到内容。仔细阅读，线索之间可能存在关联。',6000);
-    dmSay('卧室、客厅、书房、画室……还有那个你们都刻意回避的地下室。每个地方都藏着秘密。',9000);
-  }else if(actIndex===2){
-    // 第三幕：秘密
-    dmSay(act.intro,500);
-    dmSay('深夜了。每个人格都有自己的秘密。点击左侧的"🔮 隐藏线索"，查看只有你能看到的信息。',3000);
-    dmSay('有些话，不适合在公开场合说。点击"💬 私聊"，和特定的人格单独交流。',6000);
-    dmSay('💡 提示：建议的私聊组合已经列在隐藏线索页面下方。某些真相，只有在私聊中才能揭开。',9000);
-  }else if(actIndex===3){
-    // 第四幕：我是谁
-    dmSay(act.intro,500);
-    dmSay('天快亮了。是时候说出一切了。请大家进行最后的公聊讨论。',3000);
-    dmSay(`最终问题：${act.finalQuestion}`,5500);
-    dmSay('讨论结束后，点击左侧"🗳️ 最终投票"，匿名投出你认为应该为宁浩之死负最大责任的人。',8500);
+    dmSay('讨论结束后，点击左侧"🗳️ 最终投票"，匿名投出你认为杀害陈默的真凶。',8500);
   }
 }
 
 function dmClueHint(clueId){
   const hints={
-    c1:'便签条上出现了第8种字迹……在你们7个人格之外，还有谁在写？"我等了10年"——这个人是谁？',
-    c2:'7本日记，但最近3个月有3本的字迹变了……有人在模仿你们的笔迹写日记。为什么？',
-    c3:'2010年的旧报纸，8岁的萧何死于爆炸……但你现在还活着。死的那个人，到底是谁？',
-    c4:'吴安顺，智商只有十岁的绑架犯，2020年才醒来……他和你们有什么关系？',
-    c5:'宁海川的名片，M市首富，他说"我知道你还活着"……他在找谁？',
-    c6:'吴安利的尸体被藏在密室里，被麻绳勒死……谁杀了他？又是谁把现场布置成密室？',
-    c7:'治疗精神分裂的违禁药，会导致人格永久消失……谁被注射了这种药？',
-    c8:'冰箱最底层的黑色塑料袋……里面是什么？"萧何，你永远不会离开我了"——这句话是谁写的？',
-    c9:'宁浩童年的照片，给父亲尸体穿孕妇装、剖腹钻进去……这是一个什么样的童年？',
-    c10:'6个人的生日愿望，都被"星期一"实现了……他是怎么做到的？他真的是星期一吗？'
+    c1:'陈默的尸体呈高坠姿态，但死在一楼层高的客厅里。没有血迹喷溅，没有冲击痕迹——他真的是摔死的吗？',
+    c2:'所有门窗从内部反锁，没有撬动痕迹。这是一个完美的密室。除非，凶手从来就没有离开过。',
+    c3:'苏晚的画，画着妹妹和一个模糊的男人。签名是"陈默"——陈默为什么会出现在苏晚的画里？',
+    c4:'这栋公寓从2003年开始，1204室发生过7起坠楼事件。全部判定为自杀或意外。这真的是巧合吗？',
+    c5:'江驰的急救记录被涂改过。死者叫陈建国——他和房东陈默，是什么关系？',
+    c6:'许昭房间地板下的铁盒，里面是五年前的坠楼案调查。许昭到底是谁？他为什么要调查这栋公寓？',
+    c7:'陈默的房间里没有床，只有躺椅和一面大镜子。墙上贴满了你们四个人的照片和心理评估。他在监视你们？',
+    c8:'客厅窗台上有两个脚印，一个是陈默的，另一个是赤脚的。插销上有许昭的指纹。昨晚，谁站在窗前？',
+    c9:'电表上连着一个电磁脉冲发生器，每天凌晨3点到4点自动启动。这种频率的电磁波会导致幻觉和记忆混乱。',
+    c10:'卫生间镜子上的字，每个人看到的都不一样。它在反射你们内心最深的秘密。你们都杀过人——这是真的吗？'
   };
   if(hints[clueId]){
     dmSay(`📌 线索解读：${hints[clueId]}`,1500);
@@ -1702,40 +2138,39 @@ function dmClueHint(clueId){
 function dmStartGuide(actIndex){
   const guides={
     0:[
-      '7个人格，共用一具身体。你们平时是怎么通过便签条沟通的？有没有发现过异常？',
-      '星期一，你是主人格。你对其他6个人格了解多少？你记得2010年之前的事吗？',
-      '星期二，你负责管理生活。你有没有发现账户或日程有什么不对劲？',
-      '星期三，你的画总是很黑暗。你画的那些场景，是想象还是记忆？',
-      '星期四，你有暴力倾向。你有没有做过什么自己都不记得的事？',
-      '星期五，你总是在吃。你有没有发现冰箱里的食物总是莫名其妙减少？',
-      '星期六，你喜欢出去玩。你有没有遇到过什么奇怪的人或事？',
-      '星期日，你最沉默。你是不是知道一些其他人不知道的事？'
+      '你们四个人合租在1204室。最近半个月，每个人都做着同一个"坠落"的噩梦。你的梦是什么样的？',
+      '苏晚，你经常在深夜看到幻象。那些幻象，是幻觉，还是真实存在的？',
+      '陆恺，你手上有一份公寓的旧档案。你为什么要调查这栋公寓？你发现了什么？',
+      '江驰，你是急救医护，你第一个检查了陈默的尸体。你有没有发现什么不对劲的地方？',
+      '许昭，你对这栋公寓异常熟悉。你是不是之前就来过这里？你和五年前的坠楼案有什么关系？',
+      '公寓里的怪事——物品移位、深夜声响、镜子里的影子。你们觉得这是怎么回事？',
+      '你们每个人的记忆都有断层。昨晚凌晨3点到4点，你们各自在做什么？'
     ],
     1:[
-      '便签条、7本日记、2010年的旧报纸……这些线索都指向了一个名字：宁浩。他是谁？',
-      '医疗记录显示萧何对7岁前的记忆完全缺失。7岁那年，到底发生了什么？',
-      '日记里有3本的字迹最近变了……有人在模仿你们的笔迹。为什么？',
-      '冰箱最底层的黑色塑料袋和"萧何永远不会离开我"的便签……冰箱里藏着什么？',
-      '吴安顺、吴安利、宁海川……这三个姓吴的人，和宁浩是什么关系？',
-      '违禁药会导致人格永久消失……你们中，是不是已经有人格开始消失了？',
-      '搜证差不多了。大家整理一下：宁浩和萧何，到底是什么关系？'
+      '陈默的尸体呈高坠姿态，但死在客厅里。这是一个完全的密室。你们觉得凶手是怎么做到的？',
+      '电磁脉冲发生器，每天凌晨3点到4点启动。这和你们的噩梦、记忆断层有关系吗？',
+      '陈默的房间里贴满了你们的照片和心理评估。他为什么要监视你们？他在寻找什么？',
+      '这栋公寓历史上发生过7起坠楼事件。五年前的死者许梦瑶，和许昭是什么关系？',
+      '江驰的急救记录被涂改，死者陈建国是陈默的父亲。江驰和陈默之间，有什么恩怨？',
+      '苏晚的画里出现了陈默的签名。陆恺的APP漏洞受害者是苏晚妹妹的同学。这些巧合，真的是巧合吗？',
+      '搜证差不多了。大家整理一下：陈默到底是谁？他为什么要把你们四个人聚在一起？'
     ],
     2:[
       '深夜的私聊，应该揭开了不少秘密。有人愿意在公聊中分享吗？',
-      '7岁时的绑架案、2010年的爆炸、3个月前的杀人……这些事件之间有什么联系？',
-      '星期一，你的记忆只有2010年之后。2010年的爆炸中，死的到底是谁？',
-      '星期四，你勒死了吴安利。但你记得完整的经过吗？是谁帮你处理了现场？',
-      '星期日，你知道全部真相。你愿意说出来吗？还是继续隐瞒？',
-      '宁浩的意识、死去的星期一……这两者之间，有什么联系？',
+      '苏晚，你妹妹的死和陆恺的APP漏洞有什么联系？你现在知道真相了吗？',
+      '江驰，你放弃了许昭妻子的抢救，也放弃了陈默父亲的抢救。这两件事，你愿意承认吗？',
+      '陆恺，你破解了陈默的电脑。"容器计划"是什么？陈默想要做什么？',
+      '许昭，你想起了昨晚发生的事吗？你到底有没有杀陈默？',
+      '陈默的遗书说，杀了他的人会变成新的守门人。你们相信吗？如果是真的，你们会怎么做？',
       '天快亮了。在最后一幕之前，你们还有什么话想说？'
     ],
     3:[
       '最后的讨论时间。每个人都应该说出你知道的全部真相。',
-      '现在的"星期一"，到底是萧何还是宁浩？你们有答案了吗？',
-      '7岁时的绑架案，真相是什么？宁浩是加害者，还是也是受害者？',
-      '3个月前吴安利的死，谁应该负责？是动手的星期四，还是幕后的宁浩？',
-      '如果星期一真的是宁浩，你们会怎么做？接纳他，还是驱逐他？',
-      '冰箱里的尸体、消失的人格、星期日的遗书……这场悲剧，该怎么收场？',
+      '谁是杀害陈默的真凶？你们有答案了吗？',
+      '这栋公寓的"意识裂隙"到底是什么？陈默是意识寄生体，还是只是一个精神病人？',
+      '如果许昭是凶手，他是为了复仇，还是为了阻止陈默继续害人？',
+      '陈默的遗书说，杀了他的人会变成下一个守门人。你们觉得，这个诅咒会成真吗？',
+      '你们四个人都背负着过去的罪孽。面对真相，你们会选择逃避，还是承担？',
       '投票之前，最后确认一下：你们真的了解全部真相了吗？'
     ]
   };
@@ -1766,11 +2201,8 @@ function sendChat(){
   const msg=input.value.trim();
   if(!msg)return;
   addChat(gameState.myName,msg,false);
-  if(gameState.isHost){
-    broadcast({type:'chat',name:gameState.myName,message:msg});
-  }else{
-    const conn=gameState.connections['host'];
-    if(conn)conn.send({type:'chat',name:gameState.myName,message:msg});
+  if(gameState.fbRoomRef){
+    fbSendMessage('chat',{name:gameState.myName,message:msg},'all');
   }
   input.value='';
 }
@@ -1784,6 +2216,16 @@ function showEnding(endingType){
 }
 
 function showReview(){
+  if(gameState.isHost && gameState.fbRoomRef){
+    gameState.fbRoomRef.child('state').set({
+      phase:'review',
+      currentAct:gameState.currentAct,
+      gameStartTime:gameState.gameStartTime,
+      unlockedClues:gameState.unlockedClues,
+      timestamp:Date.now()
+    });
+    broadcast({type:'state',phase:'review'});
+  }
   showScreen('review');
   const r=SCRIPT.review;
   let html=`<div class="review-section"><h3>📖 故事真相</h3><p>${r.truth.replace(/\n/g,'<br>')}</p></div>`;
@@ -1798,10 +2240,15 @@ function showReview(){
 }
 
 function backToHome(){
-  // 清理状态
-  if(gameState.peer){try{gameState.peer.destroy();}catch(e){}}
+  // 如果是房主，保存房主身份以便重连
+  if(gameState.isHost && gameState.roomId){
+    localStorage.setItem('human_host_'+gameState.roomId,'1');
+  }
+  // 清理状态（保留Firebase实例）
+  const savedFbApp=gameState.fbApp;
+  const savedFbDb=gameState.fbDb;
   fbCleanup();
-  gameState={phase:'home',isHost:false,peer:null,connections:{},roomId:'',myName:'',myCharId:null,players:[],currentAct:0,actStartTime:0,unlockedClues:[],hiddenCluesShown:[],chatHistory:[],pmHistory:{},currentPM:null,votes:{},gameStartTime:0,cgIndex:0};
+  gameState={phase:'home',isHost:false,roomId:'',myName:'',myCharId:null,players:[],currentAct:0,actStartTime:0,unlockedClues:[],hiddenCluesShown:[],chatHistory:[],pmHistory:{},currentPM:null,votes:{},gameStartTime:0,cgIndex:0,fbApp:savedFbApp,fbDb:savedFbDb,fbUnsubscribes:[]};
   document.getElementById('playerName').value='';
   document.getElementById('roomIdInput').value='';
   document.getElementById('joinArea').classList.add('hidden');
